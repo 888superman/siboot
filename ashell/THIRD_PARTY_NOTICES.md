@@ -23,6 +23,33 @@ certificate and pairing-tool import. BariStore's own notices
 reads protocols and behaviour from, a-Shell's source among them; siboot adds
 none.
 
+Later BariStore code came by way of [siboot X](https://github.com/iamgasgass/sibootX),
+a fork of siboot that ports it, under the same licence: from BariStore 1.3.3
+(`c0b19f9`), how the pairing service is looked for (`device/session.py`'s
+knock, mDNS question and search of the dynamic ports, `device/rppairing.py`'s
+handshake check, `pairing/mdns.py`'s PTR targets) with its tests in
+`tests/test_device.py`; from BariStore 1.3.4, Wi-Fi on any `en` interface
+(`pairing/netinfo.py`) with its tests in `tests/test_pairing.py`. JIT as
+StikDebug serves it, with a script for each app (siboot X 2.3.0–2.9.0, from
+BariStore 1.3.3 and iLoader X 1.6): `device/jit.py` whole (its `choose`,
+`has_txm`, serving, relaunches and LiveContainer's windows), `awake.py`,
+`device/services.py`'s heartbeat and AFC folder listing, the JIT requests read
+from an app's code (`sign/codesign.py`'s `jit_requests`, `sign/bundle.py`'s
+`jit_requests`), `state.py`'s settings, and `siboot openjit`; JIT for an app
+inside LiveContainer (siboot X 2.9.0): `lcapps.py` and `siboot openjit lc`;
+with their tests in `tests/test_device.py` and `tests/test_siboot.py`.
+StikDebug's scripts (AGPL) are not copied: their behaviour is written again,
+as BariStore and iLoader X write it.
+
+The full-screen page (`siboot/bridge.py`, added in this Chinese fork's
+2.4.0-zh.2) is adapted from BariStore 1.5.0/1.5.1's `baristore/bridge.py`
+on its `main` branch, under the same MIT licence below (Copyright (c) 2026
+BariStore contributors): presenting the page in a web view of the program's
+own over a-Shell's root view controller, hiding a-Shell's navigator bar in
+the fallback, putting a-Shell back as the program quits, and handing the
+view to the next build at an update. BariStore's link catching, Home Screen
+icon, background task and iPad window handling are not taken.
+
 ```
 MIT License
 
@@ -60,7 +87,10 @@ from a terminal, and takes from it what the rootshell build does
 ([`../rootshell/THIRD_PARTY_NOTICES.md`](../rootshell/THIRD_PARTY_NOTICES.md),
 with SideInstaller's licence): its art (`siboot/assets/`), its design (the
 page), and how it installs, signs and sets up each app and what it hands each
-one (`catalog.py`, `install.py`, `handoff.py`, `app.py`). siboot downloads
+one (`catalog.py`, `install.py`, `handoff.py`, `app.py`), and its Import
+pairing file: the two kinds of record, the lockdown route through lockdownd's
+heartbeat and CoreDeviceProxy, and the personalized disk image below iOS 26.4
+(`pairing/imported.py`, `device/lockdown.py`, `device/jit.py`). siboot downloads
 SideInstaller's own releases from its GitHub releases when it installs them;
 it doesn't redistribute them.
 

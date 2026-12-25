@@ -37,6 +37,12 @@ SLOT_SIGNATURE = 0x10000
 
 MOST_COMMANDS = 4 << 20     # the most of a Mach-O's load commands siboot reads
 
+# The JIT requests an app makes of a debugger, as the little-endian words of
+# their instructions: `brk #0xf00d` (StikDebug's universal.js) and `brk
+# #0x69` (legacy.js). Found in an app's code, they say how to answer its JIT
+# when StikDebug's lists do not name it (device/jit.py). From siboot X.
+JIT_REQUESTS = ((b"\xa0\x01\x3e\xd4", "universal"), (b"\x20\x0d\x20\xd4", "legacy"))
+
 THIN = b"\xcf\xfa\xed\xfe"
 MACHO_MAGICS = (THIN, b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xce", b"\xca\xfe\xba\xbe",
                 b"\xca\xfe\xba\xbf")
@@ -44,6 +50,18 @@ MACHO_MAGICS = (THIN, b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\x
 
 class SignError(Exception):
     pass
+
+
+def jit_requests(page, found):
+    """Adds to `found` the kinds of JIT request (JIT_REQUESTS) whose
+    instruction is in `page`, a piece of code that starts at a 4-byte
+    boundary."""
+    for word, kind in JIT_REQUESTS:
+        at = -1 if kind in found else page.find(word)
+        while at >= 0 and at & 3:
+            at = page.find(word, at + 1)
+        if at >= 0:
+            found.add(kind)
 
 
 class Identity:
@@ -90,25 +108,25 @@ class Thin:
 
     def __init__(self, head, length):
         if len(head) < 32:
-            raise SignError("truncated Mach-O")
+            raise SignError("Mach-O 被截断")
         if head[:4] in (b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xce"):
-            raise SignError("this IPA contains a 32-bit binary; iOS 27 cannot run it")
+            raise SignError("此 IPA 包含 32 位二进制文件；iOS 27 无法运行它")
         if head[:4] != THIN:
-            raise SignError("not a little-endian 64-bit Mach-O")
+            raise SignError("不是小端 64 位 Mach-O")
         self.head, self.len = head, length
         self.filetype, self.ncmds, self.sizeofcmds = _le32(head, 12), _le32(head, 16), _le32(head, 20)
         end = 32 + self.sizeofcmds
         if end > len(head):
-            raise SignError("Mach-O load commands run past the file")
+            raise SignError("Mach-O 加载命令超出了文件范围")
         text = linkedit = None
         last, first_section, self.signature, self.uuid = 0, None, None, None
         off = 32
         for _ in range(self.ncmds):
             if off + 8 > end:
-                raise SignError("truncated load command")
+                raise SignError("加载命令被截断")
             cmd, size = _le32(head, off), _le32(head, off + 4)
             if size < 8 or off + size > end:
-                raise SignError("bad load command size")
+                raise SignError("加载命令大小无效")
             if cmd == LC_SEGMENT_64:
                 name = bytes(head[off + 8:off + 24])
                 seg = _Segment(_le64(head, off + 32), _le64(head, off + 40), _le64(head, off + 48), off)
@@ -131,22 +149,22 @@ class Thin:
                 self.uuid = bytes(head[off + 8:off + 24]).hex().upper()
             off += size
         if text is None:
-            raise SignError("no __TEXT segment")
+            raise SignError("没有 __TEXT 段")
         if linkedit is None:
-            raise SignError("no __LINKEDIT segment")
+            raise SignError("没有 __LINKEDIT 段")
         self.text, self.linkedit, self.last_fileoff, self.first_section = text, linkedit, last, first_section
 
     def code_end(self):
         if self.linkedit.fileoff != self.last_fileoff:
-            raise SignError("__LINKEDIT is not the last segment; this binary cannot be re-signed safely")
+            raise SignError("__LINKEDIT 不是最后一个段；此二进制文件无法安全地重新签名")
         linkedit_end = self.linkedit.fileoff + self.linkedit.filesize
         if self.signature:
             _, dataoff, datasize = self.signature
             if dataoff + datasize != self.len or linkedit_end != self.len:
-                raise SignError("the existing signature is not at the end of the binary")
+                raise SignError("现有签名不在二进制文件末尾")
             return dataoff
         if linkedit_end != self.len:
-            raise SignError("the binary has data after __LINKEDIT")
+            raise SignError("二进制文件在 __LINKEDIT 之后还有数据")
         return self.len
 
     def patched(self, dataoff, datasize):
@@ -159,7 +177,7 @@ class Thin:
         else:
             at = 32 + self.sizeofcmds
             if self.first_section is None or self.first_section < at + 16 or len(d) < at + 16:
-                raise SignError("no room for a signature load command")
+                raise SignError("没有空间添加签名加载命令")
             struct.pack_into("<II", d, 16, self.ncmds + 1, self.sizeofcmds + 16)
             struct.pack_into("<IIII", d, at, LC_CODE_SIGNATURE, 16, dataoff, datasize)
         size = (dataoff - self.linkedit.fileoff) + datasize
@@ -354,7 +372,7 @@ def sign_thin(f, length, target, identity, out, first=b""):
                 flags |= 0x200
     exec_base, exec_limit = mach.text.fileoff, mach.text.fileoff + mach.text.filesize
     if dataoff > 0xFFFFFFFF:
-        raise SignError("the binary is too big to sign")
+        raise SignError("二进制文件太大，无法签名")
     team = identity.team
 
     def directory(pages):
@@ -379,7 +397,7 @@ def sign_thin(f, length, target, identity, out, first=b""):
             more = min(want - n, body)
             got = read_exact(f, more)
             if len(got) != more:
-                raise SignError("the binary ends early")
+                raise SignError("二进制文件提前结束")
             page += got
             body -= more
         if len(page) < want:
@@ -424,20 +442,20 @@ def _sign_in_memory(data, target, identity):
 def sign_macho(data, target, identity):
     """Signs a thin or fat (32-bit header) Mach-O in memory."""
     if len(data) < 4:
-        raise SignError("empty binary")
+        raise SignError("二进制文件为空")
     magic = struct.unpack_from(">I", data, 0)[0]
     if magic == 0xCAFEBABF:
-        raise SignError("64-bit fat binaries are not supported")
+        raise SignError("不支持 64 位 fat 二进制文件")
     if magic != 0xCAFEBABE:
         return _sign_in_memory(data, target, identity)
     count = struct.unpack_from(">I", data, 4)[0]
     if count > 16 or len(data) < 8 + count * 20:
-        raise SignError("bad fat header")
+        raise SignError("fat 头无效")
     slices = []
     for i in range(count):
         cpu, sub, off, size, align = struct.unpack_from(">5I", data, 8 + i * 20)
         if off + size > len(data):
-            raise SignError("fat slice runs past the file")
+            raise SignError("fat 切片超出了文件范围")
         slices.append((cpu, sub, max(align, 4), _sign_in_memory(data[off:off + size], target, identity)))
     pos = 8 + count * 20
     placed = []

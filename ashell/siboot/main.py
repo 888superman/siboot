@@ -3,20 +3,26 @@
     siboot             open siboot
     siboot refresh     refresh the apps siboot installed
     siboot refresh ID  refresh one (its bundle ID)
+    siboot openjit APP open APP with JIT
+    siboot openjit lc APP
+                       open an app inside LiveContainer with JIT
     siboot update      update siboot
     siboot log         print the log
     siboot --version
 
-siboot runs in the a-Shell window it was started in and shows its page in
-that window's own browser (`internalbrowser`): a-Shell keeps running only
-while it's in front, or while a Picture in Picture it plays is shown
-(pairing), and Safari would leave it in the background with nothing playing.
+siboot runs in the a-Shell window it was started in and shows its page full
+screen over that window (bridge.py, BariStore's way), or, where the bridge
+cannot, in that window's own browser (`internalbrowser`) with its navigator
+bar hidden where that can be: a-Shell keeps running only while it's in
+front, or while a Picture in Picture it plays is shown (pairing), and
+Safari would leave it in the background with nothing playing.
 Typed in that window while it runs: `quit` quits, `log` prints the log,
 `refresh` refreshes; an empty line does nothing. `siboot` typed in another
-window finds the running one and shows its page there, and `siboot refresh`
+window finds the running one and shows its page there, and `sibootv refresh`
 (a Shortcut's Execute Command, README) has it refresh, or refreshes without
 the page when none runs, answering in one line as BariStore's `baristore
-refresh` does. As BariStore does, siboot makes its page's listener again when
+refresh` does; `siboot openjit` (siboot X's) opens an app with JIT the same
+way, and without the page serves it until it lets go. As BariStore does, siboot makes its page's listener again when
 iOS took it (web.py), and starts again into a new build after an update, at
 the same address (the page reloads by itself)."""
 
@@ -33,13 +39,20 @@ from .log import line as log
 
 UPDATED = 75        # main()'s answer when siboot is to start again into a new build
 
-USAGE = """siboot          open siboot
-siboot refresh  refresh your apps
-siboot refresh BUNDLE-ID
-                refresh one app
-siboot update   update siboot
-siboot log      print the log
-siboot --version"""
+USAGE = """sibootv         打开 siboot V
+sibootv refresh  续签你的应用
+sibootv refresh BUNDLE-ID
+                续签一个应用
+sibootv openjit APP [script]
+                用 JIT 打开 APP
+                （填它的包名）
+sibootv openjit lc APP [script]
+                在 LiveContainer 里
+                用 JIT 打开 APP
+                （填它的标识）
+sibootv update  更新 siboot V
+sibootv log      打印日志
+sibootv --version"""
 
 BOLD, DIM, GREEN, RED, CYAN = "1", "2", "32", "31", "36"
 # Terminal lines are 34 columns at most: the smallest iPhone upright.
@@ -64,20 +77,28 @@ def lines(text, how=None):
 
 
 # What to set once, before the first start: lines of 34 columns at most. The
-# README says the same in more words.
+# README says the same in more words. An iPhone on iOS 27 pairs with itself
+# and is reached through Loopback; below it a computer makes the pairing file,
+# and siboot asks for a network once it knows which one that takes.
 def checklist(app=None):
+    from .pairing import flow
     app = app or ashell.app_name()
-    keep = textwrap.wrap("Keep %s open while siboot works. While you pair, a Picture in Picture keeps "
-                         "it running and shows the code." % app, COLUMNS - 3)
-    return ["Before you start:",
+    connection = ["2. 回环：开，连着 Wi-Fi",
+                  "   （在 WireGuard 里开：",
+                  "   siboot V 会告诉你怎么开）"] if flow.can_self_pair() else \
+                 ["2. Wi-Fi，和一份在电脑上",
+                  "   做好的配对文件",
+                  "   （siboot V 会告诉你用哪种）"]
+    keep = textwrap.wrap("siboot V 工作时请保持 %s 打开。配对时，画中画会让它继续运行并显示配对码。" % app,
+                         COLUMNS - 3)
+    return ["开始前：",
             "",
-            "1. Developer Mode: On",
-            "   Settings › Privacy & Security",
-            "   (not there? it shows once",
-            "   siboot starts pairing)",
-            "2. LocalDevVPN: Connect, on Wi-Fi",
-            "3. Local Network: Allow",
-            "   (when %s asks)" % app] + ["4. " + keep[0]] + ["   " + l for l in keep[1:]]
+            "1. 开发者模式：开",
+            "   设置 › 隐私与安全性",
+            "   （没有这一项？它会在",
+            "   siboot V 开始配对时出现）"] + connection + [
+            "3. 本地网络：允许",
+            "   （%s 询问时点允许）" % app] + ["4. " + keep[0]] + ["   " + l for l in keep[1:]]
 
 
 def read_line():
@@ -97,7 +118,7 @@ def first_start():
     for i, line in enumerate(checklist()):
         say(style(BOLD + ";" + CYAN, line) if i == 0 else line)
     say()
-    say(style(BOLD, "Press Return to open siboot."))
+    say(style(BOLD, "按回车键打开 siboot V。"))
     read_line()
     try:
         state.write_private(seen, b"")
@@ -121,15 +142,15 @@ def local_network_first():
         return
     if _ask_local_network(wifi):
         return
-    say(style(BOLD + ";" + CYAN, "Local Network"))
-    lines("Pairing needs it: tap Allow, or turn it on in Settings › Privacy & Security › Local Network.")
+    say(style(BOLD + ";" + CYAN, "本地网络"))
+    lines("配对需要本地网络权限：点「允许」，或到「设置 › 隐私与安全性 › 本地网络」里打开。")
     say()
-    say(style(BOLD, "Then press Return."))
+    say(style(BOLD, "然后按回车键。"))
     read_line()
     if _ask_local_network(wifi):
-        log("pair: Local Network allowed")
+        log("配对：本地网络已允许")
     else:
-        say(style(RED, "! Still off: pairing can't work."))
+        say(style(RED, "! 还是没开：配对没法进行。"))
     say()
 
 
@@ -141,11 +162,10 @@ def _ask_local_network(addr):
         s.sendto(question, (addr, mdns.PORT))
         return True
     except OSError as e:
-        log("pair: no Local Network access yet (%s)" % e)
+        log("配对：尚无本地网络访问权限（%s）" % e)
         return False
     finally:
         s.close()
-
 
 class Running:
     """Where siboot answers: "<port> <key>" in ~/Documents/.siboot/running,
@@ -214,7 +234,7 @@ def free_port(saved):
 
 def show_page(url):
     if not ashell.show_page(url):
-        say("Open this address in a browser:")
+        say("在浏览器里打开这个地址：")
         say(url)
 
 
@@ -234,30 +254,36 @@ def main(argv, restarted=False, kept=None):
     leave_group_folder()
     command = argv[0] if argv else None
     if command in ("--version", "-V"):
-        say("siboot %s" % VERSION)
+        say("siboot V %s" % VERSION)
         return 0
-    if command in ("-h", "--help", "help") or command not in (None, "update", "log", "refresh") or \
-            len(argv) > (2 if command == "refresh" else 1):
+    lc = argv[1:2] == ["lc"]
+    known = {None: 1, "update": 1, "log": 1, "refresh": 2, "openjit": 4 if lc else 3}
+    if command in ("-h", "--help", "help") or command not in known or len(argv) > known[command] or \
+            (command == "openjit" and len(argv) < (3 if lc else 2)):
         say(USAGE)
         return 0 if command in ("-h", "--help", "help") else 2
     if command == "log":
         text = state.read_text("siboot.log").rstrip()
-        say(text or "siboot hasn't run yet.")
+        say(text or "siboot V 还没有运行过。")
         return 0
     running = Running.load()
     there = running if running and running.answers() else None
     if command == "refresh":
         only = argv[1] if len(argv) > 1 else None
         return refresh_there(there, only) if there else refresh_here(only)
+    if command == "openjit" and lc:
+        return open_jit_lc(argv[2], argv[3] if len(argv) > 3 else None, there)
+    if command == "openjit":
+        return open_jit(argv[1], argv[2] if len(argv) > 2 else None, there)
     if command == "update":
         if there:
-            say(style(BOLD, "siboot is running: update it"))
-            say(style(BOLD, "from About › Check for updates."))
+            say(style(BOLD, "siboot V 正在运行：请从"))
+            say(style(BOLD, "「关于 › 检查更新」里更新它。"))
             show_page(there.url())
             return 0
         return update()
     if there and not restarted:
-        say(style(BOLD, "siboot is running already."))
+        say(style(BOLD, "siboot V 已经在运行了。"))
         show_page(there.url())
         return 0
     return serve(running, restarted, {} if kept is None else kept)
@@ -271,38 +297,39 @@ def update():
         say(style(RED, "! %s" % e))
         return 1
     if version is None:
-        say("siboot %s is the newest." % VERSION)
+        say("siboot V %s 已是最新版。" % VERSION)
     else:
-        say(style(GREEN, "✓") + " " + style(BOLD, "Updated to %s." % version))
-        say("Type siboot to open it.")
+        say(style(GREEN, "✓") + " " + style(BOLD, "已更新到 %s。" % version))
+        say("输入 sibootv 打开它。")
     return 0
 
 
-FAILING = "Can't refresh"
+FAILING = "无法续签"
 
 
 def one_line(text):
     return " ".join(str(text).split())
 
 
-def ended(task, asked=None):
-    """A refresh's answer in one plain line (a Shortcut gets the command's
+def ended(task, asked=None, failing=FAILING):
+    """A task's answer in one plain line (a Shortcut gets the command's
     output: BariStore 1.2.4-alpha.1); whether it went well."""
     error = one_line(task.get("error") or "")
     if asked:
-        say("%s: %s needs an answer on siboot's page. Type siboot, then refresh from My apps." % (FAILING, asked))
+        where = "然后到「我的应用」里续签" if failing == FAILING else "再到那里重试"
+        say("%s：%s 需要你在 siboot V 页面上确认。输入 sibootv，%s。" % (failing, asked, where))
     elif error:
-        say("%s: %s" % (FAILING, error[:1].lower() + error[1:]))
+        say("%s: %s" % (failing, error[:1].lower() + error[1:]))
     else:
-        say(one_line(task.get("result") or "Done."))
+        say(one_line(task.get("result") or "完成。"))
     return not error and not asked
 
 
-def follow(snapshot, on_question):
-    """A refresh task followed to its end: its answer said; 0 when it went
-    well. `snapshot()`: siboot's state, None when it didn't answer.
-    `on_question(question)`: what to do with a question it asks; the title
-    to report it by when it was answered with Cancel."""
+def follow(snapshot, on_question, failing=FAILING):
+    """A task (a refresh, a JIT launch) followed to its end: its answer said;
+    0 when it went well. `snapshot()`: siboot's state, None when it didn't
+    answer. `on_question(question)`: what to do with a question it asks;
+    the title to report it by when it was answered with Cancel."""
     lost, seen, asked = 0, None, None
     while True:
         time.sleep(0.5)
@@ -310,7 +337,7 @@ def follow(snapshot, on_question):
         if s is None:
             lost += 1
             if lost == 20:
-                say("%s: siboot stopped answering." % FAILING)
+                say("%s：siboot V 没有响应了。" % failing)
                 return 1
             continue
         lost = 0
@@ -320,52 +347,131 @@ def follow(snapshot, on_question):
             asked = on_question(q) or asked
         task = s.get("task")
         if task is None:
-            say("The refresh ended: its answer is on siboot's page.")
+            say("已结束：结果在 siboot V 页面上。")
             return 0
         if not task.get("running"):
-            return 0 if ended(task, asked) else 1
+            return 0 if ended(task, asked, failing) else 1
+
+
+def run_there(running, request, failing):
+    """A task of the siboot running in another window: started there, its
+    page showing it too; a question it asks is answered on the page, shown
+    here."""
+    reply = running.ask("api/action", request, timeout=8)
+    if not reply or reply.get("ok") is not True:
+        say("%s: %s" % (failing, one_line((reply or {}).get("message") or "siboot V 没有响应。")))
+        return 1
+    return follow(lambda: running.ask("api/state", timeout=8), lambda q: show_page(running.url()), failing)
 
 
 def refresh_there(running, only):
-    """`siboot refresh` while siboot runs (in another window): that one
-    refreshes, its page showing it too; a question it asks is answered on
-    the page, shown here."""
+    """`sibootv refresh` while siboot runs (in another window): that one
+    refreshes."""
     request = {"action": "refresh", "bundle_id": only} if only else {"action": "refresh"}
-    reply = running.ask("api/action", request, timeout=8)
-    if not reply or reply.get("ok") is not True:
-        say("%s: %s" % (FAILING, one_line((reply or {}).get("message") or "siboot didn't answer.")))
-        return 1
-    return follow(lambda: running.ask("api/state", timeout=8), lambda q: show_page(running.url()))
+    return run_there(running, request, FAILING)
 
 
-def refresh_here(only):
-    """`siboot refresh` with no siboot running: refreshed in this window,
-    without the page. A question it asks (a sign-in, a team) needs the
-    page: it's answered with Cancel, and said."""
+def loopback(on):
+    """siboot's WireGuard server (device/wireguard.py) while siboot runs: on
+    with siboot, off as it quits or updates, so the next build can take the
+    port. Not with a stand-in iPhone (SIBOOT_DEVICE: tests)."""
+    from .device import session, wireguard
+    if not on:
+        wireguard.stop()
+    elif not session.override_endpoint():
+        wireguard.start()
+
+
+def run_here(tool, title, job, failing, wait=lambda: None):
+    """A task with no siboot running: done in this window, without the page.
+    A question it asks (a sign-in, a team, a download) needs the page: it's
+    answered with Cancel, and said. Mobile Data Mode isn't offered
+    (`headless`): on mobile data alone, it says so. `wait()`: what to wait
+    for once it ended, before the tunnel closes (an app JIT serves)."""
     from . import app as app_mod
-    log("siboot %s refreshing %s, without the page" % (VERSION, only or "every app"))
     held.start()
+    loopback(True)
     app = app_mod.App()
+    app.headless = True
     try:
-        app.spawn_task("apps", "Refreshing", lambda x: x.refresh(only))
+        app.spawn_task(tool, title, job)
 
         def cancel(q):
             app.answer(q.get("id"), None)
-            return q.get("title") or "A question"
+            return q.get("title") or "一个问题"
 
-        return follow(app.snapshot, cancel)
+        code = follow(app.snapshot, cancel, failing)
+        wait()
+        return code
     finally:
         app.drop_session()
+        loopback(False)
         held.stop()
 
 
+def refresh_here(only):
+    """`sibootv refresh` with no siboot running: refreshed in this window."""
+    log("siboot V %s 正在续签 %s（无页面，%s）" % (VERSION, only or "全部应用", ashell.about_device()))
+    return run_here("apps", "正在续签", lambda x: x.refresh(only), FAILING)
+
+
+def _serving_ends():
+    """Waits for the apps JIT serves (an emulator's JIT requests) to let go or
+    quit: `siboot openjit` without the page ends with them."""
+    from .device import jit
+    for t in jit.serving():
+        t.join()
+
+
+def open_jit(name, script, there):
+    """`siboot openjit APP [script]` (siboot X's): a Shortcut on the Home
+    Screen opens an app with JIT, through the running siboot or here. Here,
+    an app that is served is served until it lets go or quits, before the
+    command ends. `script`: one of jit.SCRIPTS, else the app's saved or
+    Auto one."""
+    from . import app as app_mod
+    from .device import jit
+    if script is not None and script not in jit.SCRIPTS:
+        say(USAGE)
+        return 2
+    bundle_id, shown = app_mod.jit_target(name)
+    failing = "无法用 JIT 打开 %s" % shown
+    if there:
+        return run_there(there, {"action": "jit", "bundle_id": bundle_id, "name": shown, "script": script or ""},
+                         failing)
+    log("siboot V %s 正在用 JIT 打开 %s（无页面，%s）" % (VERSION, bundle_id, ashell.about_device()))
+    return run_here("jit", "%s 的 JIT" % shown, lambda x: x.enable_jit(bundle_id, shown, script), failing,
+                    _serving_ends)
+
+
+def open_jit_lc(bundle_id, script, there):
+    """`siboot openjit lc APP [script]` (siboot X's): an app inside
+    LiveContainer, by its identifier (Tools › JIT › In LiveContainer), opened
+    with JIT at once: no page, no LiveContainer screen."""
+    from . import lcapps
+    from .device import jit
+    if script is not None and script not in jit.SCRIPTS:
+        say(USAGE)
+        return 2
+    bundle_id = bundle_id.strip()
+    shown = lcapps.name_of(bundle_id)
+    failing = "无法用 JIT 打开 %s" % shown
+    if there:
+        return run_there(there, {"action": "jit", "lc": True, "bundle_id": bundle_id, "name": shown,
+                                 "script": script or ""}, failing)
+    log("siboot V %s 正在用 JIT 打开 LiveContainer 里的 %s（无页面，%s）" % (VERSION, bundle_id,
+                                                                             ashell.about_device()))
+    return run_here("jit", "%s 的 JIT" % shown, lambda x: x.enable_jit_lc(bundle_id, script), failing,
+                    _serving_ends)
+
+
 def refresh_typed(app, running, parts):
-    """`refresh` (or `siboot refresh`, with a bundle ID or not) typed in
+    """`refresh` (or `sibootv refresh`, with a bundle ID or not) typed in
     siboot's window: the page's refresh, its answer said here at its end."""
     from .app import BUSY
     args = parts[2:] if parts[0] == "siboot" else parts[1:]
     only = args[0] if args else None
-    if not app.spawn_task("apps", "Refreshing", lambda x: x.refresh(only)):
+    if not app.spawn_task("apps", "正在续签", lambda x: x.refresh(only)):
         say("%s: %s" % (FAILING, BUSY))
         return
     threading.Thread(target=follow, args=(app.snapshot, lambda q: show_page(running.url())), daemon=True,
@@ -387,34 +493,49 @@ def serve(saved, restarted, kept):
     window's lines come from one reader kept across builds (launcher.py): a
     reader of the build before would take a Return meant for this one."""
     from . import app as app_mod
+    from . import bridge as bridge_mod
     from . import web
     if not restarted:
-        say(style(BOLD, "siboot %s" % VERSION))
-        say(style(DIM, "an app by Frizzle"))
+        say(style(BOLD, "siboot V %s" % VERSION))
+        say(style(DIM, "888superman 的中文版 · 原作 FrizzleM"))
         say()
         first_start()
         local_network_first()
     port = free_port(saved.port if saved else None)
     running = Running(port, saved.key if saved else os.urandom(16).hex())
     held.start()
+    loopback(True)
     app = app_mod.App()
     events = queue.Queue()
     app.on_updated = lambda: events.put("updated")
-    server = web.Web(app, port, running.key, lambda: events.put("quit"))
+    # The full-screen bridge (bridge.py); an update's last build may have
+    # handed its view over in `kept`, which this build then keeps.
+    bridge = bridge_mod.Bridge.make(own=kept.pop("own", None))
+    server = web.Web(app, port, running.key, lambda: events.put("quit"), bridge)
     try:
         server.start()
     except OSError as e:
-        say("siboot can't serve its page on port %d: %s" % (port, e))
+        bridge.stop(to_terminal=True)
+        loopback(False)
+        say("siboot V 无法在端口 %d 上提供页面：%s" % (port, e))
         return 1
     running.save()
     threading.Thread(target=server.watch, daemon=True, name="watch").start()
-    log("siboot %s %s on port %d" % (VERSION, "started again" if restarted else "starting", port))
+    log("siboot V %s %s（端口 %d，%s）" % (VERSION, "已重新启动" if restarted else "正在启动", port,
+                                            ashell.about_device()))
+    if bridge.own is not None:
+        bridge.load(running.url())      # handed over at an update: the same view, this build's page
+    elif not bridge.present(running.url(), bridge_mod.context()):
+        # No own view: a-Shell's browser as before, its navigator bar hidden
+        # by the bridge as the page loads (web.py), where that can be.
+        if not restarted:
+            show_page(running.url())
+        bridge.start(running.url())
     if not restarted:
-        show_page(running.url())
-        say(style(GREEN, "▶") + " " + style(BOLD, "siboot runs in this window."))
-        say(style(DIM, "Type quit to close it, log for"))
-        say(style(DIM, "its log, refresh to refresh your"))
-        say(style(DIM, "apps."))
+        say(style(GREEN, "▶") + " " + style(BOLD, "siboot V 在这个窗口里运行。"))
+        say(style(DIM, "输入 quit 关闭它，输入 log 看"))
+        say(style(DIM, "日志，输入 refresh 续签你的"))
+        say(style(DIM, "应用。"))
     app.refresh_catalog()
 
     typed = kept.get("lines")
@@ -442,20 +563,29 @@ def serve(saved, restarted, kept):
             if word in ("q", "quit", "exit"):
                 event = "quit"
                 break
-            if word in ("log", "siboot log"):
+            if word in ("log", "siboot log", "sibootv log"):
                 say(state.read_text("siboot.log").rstrip())
             elif parts[:1] == ["refresh"] or parts[:2] == ["siboot", "refresh"]:
                 refresh_typed(app, running, parts)
             else:
-                lines("siboot runs here: quit closes it, log prints its log, refresh refreshes your apps.")
+                lines("siboot V 在这里运行：输入 quit 关闭它，输入 log 打印日志，输入 refresh 续签你的应用。")
     except KeyboardInterrupt:
         event = "quit"
+    except BaseException:
+        bridge.stop(to_terminal=True)   # never leave the page over a-Shell with no siboot behind it
+        raise
+    if event == "updated":
+        bridge.stop(keep=True)
+        kept["own"] = bridge.hand_over()    # the next build keeps the view; None where there is none
+    else:
+        bridge.stop(to_terminal=True)
     server.stop()
     app.drop_session()
+    loopback(False)
     held.stop()
     if event == "updated":
-        say(style(GREEN, "✓") + " siboot updated; starting it.")
+        say(style(GREEN, "✓") + " siboot V 已更新，正在启动它。")
         return UPDATED
     log("quit")
-    say("siboot closed. Type siboot to open it again.")
+    say("siboot V 已关闭。输入 sibootv 重新打开它。")
     return 0

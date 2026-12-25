@@ -38,6 +38,45 @@ def app_name():
     return "a-Shell mini" if os.environ.get("APPNAME") == "a-Shell-mini" else "a-Shell"
 
 
+def ios_version():
+    """This iPhone's iOS as (major, minor), from the Darwin kernel a-Shell
+    runs on (`os.uname`): Darwin 23 is iOS 17, 24 is 18, 25 is 26 (Apple
+    skipped 19 to 25), and from 27 on it has the system's own number (macOS
+    27.3 runs Darwin 27.3.0; siboot 2.4.0 read that as 28.3). Its minor is
+    iOS's (Darwin 25.4.0 is iOS 26.4). `$SIBOOT_IOS` ("26.3") stands in for
+    it in tests. None when it can't be told."""
+    text = os.environ.get("SIBOOT_IOS")
+    try:
+        if text:
+            parts = [int(p) for p in text.split(".")[:2]]
+            return parts[0], parts[1] if len(parts) > 1 else 0
+        u = os.uname()
+        if u.sysname != "Darwin":
+            return None
+        parts = [int(p) for p in u.release.split(".")[:2]]
+    except (ValueError, OSError, AttributeError):
+        return None
+    major, minor = parts[0], parts[1] if len(parts) > 1 else 0
+    return (major - 6 if major <= 24 else major + 1 if major <= 26 else major), minor
+
+
+def ios_text():
+    """This iPhone's iOS for the page and messages ("26.3"), or ""."""
+    v = ios_version()
+    return "%d.%d" % v if v else ""
+
+
+def about_device():
+    """This iPhone's model and iOS for the log's first line ("iPhone17,3, iOS
+    27.3"): most problems turn on one of the two, and it's there before
+    anything connects (SideInstaller's problem reports)."""
+    try:
+        model = os.uname().machine
+    except (OSError, AttributeError):
+        model = ""
+    return ", ".join(t for t in (model, "iOS %s" % ios_text() if ios_text() else "") if t) or "an unknown device"
+
+
 def _run(args, timeout=10, data=None):
     """The command's exit status, or None outside a-Shell (tests, a
     computer). a-Shell's commands are no files on a PATH: they are run

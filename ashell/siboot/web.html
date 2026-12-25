@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050b18">
-<link rel="icon" href="assets/SibootLogo.png">
-<link rel="apple-touch-icon" href="assets/SibootLogo.png">
-<title>siboot</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f7eef1">
+<link rel="icon" href="assets/SibootLogo.png?v=5">
+<link rel="apple-touch-icon" href="assets/SibootLogo.png?v=5">
+<title>siboot V</title>
 <!--
   siboot's app, served by siboot itself on this iPhone's loopback (web.py)
   while it runs in a-Shell, and shown in a-Shell's own browser:
@@ -30,24 +30,50 @@
 -->
 <style>
 :root {
-  --page: #050b18; --card: #0d1524; --raised: #141e31;
-  --control: rgb(185 211 249 / .07); --hairline: rgb(185 211 249 / .1); --hairline2: rgb(185 211 249 / .17);
-  --muted: #7f8da5; --navy: #09328f; --blue: #2669ed; --accent: #60a7fd;
-  --positive: #4cc38a; --warning: #e5a140; --negative: #e5484d;
-  --text: #f3f6fb; --secondary: rgb(226 233 245 / .64);
+  --page: #f7eef1; --card: #ffffff; --raised: #ffffff;
+  --bar: rgb(255 250 251 / .86); --sheet-head: rgb(247 238 241 / .9);
+  --control: rgb(var(--tint) / .07); --hairline: rgb(160 90 110 / .16); --hairline2: rgb(160 90 110 / .28);
+  --muted: #8d6b76; --navy: #a63d5f; --blue: #c2567a; --accent: #b84a6e;
+  --positive: #178a54; --warning: #b96f0a; --negative: #cf2e35;
+  --text: #33222a; --secondary: rgb(80 52 62 / .68);
+  --tint: 194 86 122; --glow: 232 162 180; --shadow: 120 50 75; --scrim: 70 35 48;
+  --thumb: #ffffff; --seg: rgb(160 110 125 / .16); --positive-rgb: 23 138 84; --negative-rgb: 207 46 53;
   --r-control: 12px; --r-card: 20px; --r-popup: 24px;
   --tabbar: 50px;
   --ease: cubic-bezier(.2, .85, .25, 1);
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+html[data-theme="warm"] {
+  --page: #241a1e; --card: #32242a; --raised: #3d2c34;
+  --bar: rgb(36 26 30 / .88); --sheet-head: rgb(36 26 30 / .92);
+  --control: rgb(232 162 180 / .08); --hairline: rgb(249 185 205 / .14); --hairline2: rgb(249 185 205 / .26);
+  --muted: #b08a96; --navy: #8a4a5e; --blue: #c46a84; --accent: #e8a2b4;
+  --positive: #3ecf8e; --warning: #f0a840; --negative: #ff6b6b;
+  --text: #fbf3f6; --secondary: rgb(245 226 233 / .64);
+  --tint: 232 162 180; --glow: 196 106 132; --shadow: 0 0 0; --scrim: 0 0 0;
+  --thumb: #4a3540; --seg: rgb(249 185 205 / .12); --positive-rgb: 62 207 142; --negative-rgb: 255 107 107;
+  color-scheme: dark;
+}
+html[data-theme="cocoa"] {
+  --page: #2a1e1a; --card: #3a2a24; --raised: #46342c;
+  --bar: rgb(42 30 26 / .88); --sheet-head: rgb(42 30 26 / .92);
+  --control: rgb(237 162 126 / .08); --hairline: rgb(245 200 170 / .14); --hairline2: rgb(245 200 170 / .26);
+  --muted: #bd9a86; --navy: #96604a; --blue: #d18a5f; --accent: #eda27e;
+  --positive: #3ecf8e; --warning: #f0a840; --negative: #ff6b6b;
+  --text: #fdf4ee; --secondary: rgb(248 232 220 / .64);
+  --tint: 237 162 126; --glow: 209 138 95; --shadow: 0 0 0; --scrim: 0 0 0;
+  --thumb: #543e33; --seg: rgb(245 200 170 / .12); --positive-rgb: 62 207 142; --negative-rgb: 255 107 107;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--page); }
+html { -webkit-text-size-adjust: 100%; background: var(--page); touch-action: manipulation; transition: background-color .3s var(--ease); }
 body {
   margin: 0; min-height: 100vh; color: var(--text); font: 17px/1.35 var(--sans);
-  background: var(--page) radial-gradient(130% 480px at 50% 0, rgb(9 50 143 / .4), rgb(9 50 143 / 0)) no-repeat;
+  background: var(--page) radial-gradient(130% 480px at 50% 0, rgb(var(--glow) / .45), rgb(var(--glow) / 0)) no-repeat;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  transition: background-color .3s var(--ease), color .3s var(--ease);
 }
 body.locked { overflow: hidden; }
 button, input { font: inherit; color: inherit; }
@@ -122,15 +148,18 @@ a { color: var(--accent); text-decoration: none; }
 .field:disabled { opacity: .5; }
 .input { font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; }
 .input::placeholder { color: var(--muted); }
-.input:focus { border-color: rgb(96 167 253 / .55); background: rgb(185 211 249 / .1); }
+.input:focus { border-color: rgb(var(--tint) / .55); background: rgb(var(--tint) / .06); }
 .appicon { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--hairline); flex: none;
            object-fit: cover; background: var(--raised); }
 .appicon.big { width: 60px; height: 60px; border-radius: 15px; }
 .pick { position: relative; cursor: pointer; }
-.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+select.pick { appearance: none; -webkit-appearance: none; font: inherit; font-size: 13px; font-weight: 600;
+              color: var(--accent); background: var(--control); border: 0; border-radius: 999px; padding: 5px 11px;
+              margin-top: 4px; max-width: 100%; }
+.pick input, .keptpick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 .menu { border-radius: 14px; background: var(--raised); border: 1px solid var(--hairline2); overflow: hidden;
-        box-shadow: 0 14px 36px rgb(0 0 0 / .45); transform-origin: top center; }
+        box-shadow: 0 14px 36px rgb(var(--shadow) / .18); transform-origin: top center; }
 .menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none;
                border: 0; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 17px;
                transition: background-color .2s; }
@@ -139,19 +168,20 @@ a { color: var(--accent); text-decoration: none; }
 .menu .tick { margin-left: auto; color: var(--accent); }
 
 /* The selection slides between the segments. */
-.seg { position: relative; display: flex; padding: 2px; border-radius: 9px; background: rgb(118 118 128 / .24); }
+.seg { position: relative; display: flex; padding: 2px; border-radius: 9px; background: var(--seg); }
 .seg .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n));
-              border-radius: 7px; background: rgb(99 99 102 / .85); box-shadow: 0 3px 8px rgb(0 0 0 / .15);
+              border-radius: 7px; background: var(--thumb); box-shadow: 0 3px 8px rgb(var(--shadow) / .18);
               transform: translateX(calc(var(--i) * 100%)); transition: transform .38s var(--ease); }
 .seg button { position: relative; flex: 1; border: 0; background: none; padding: 7px 8px; border-radius: 7px;
-              font-size: 13px; font-weight: 600; transition: opacity .2s; }
+              font-size: 13px; font-weight: 600; color: var(--muted); transition: opacity .2s, color .2s; }
+.seg button[aria-checked="true"] { color: var(--text); }
 .seg button:disabled { opacity: .5; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-control);
        border: 1px solid var(--hairline); background: var(--control); min-height: 44px; padding: 0 16px;
        font-size: 15px; font-weight: 500; text-align: center; }
 .btn.primary { width: 100%; min-height: 52px; padding: 0 20px; background: var(--blue); border-color: transparent;
-               color: #fff; font-size: 17px; font-weight: 600; }
+               color: var(--on-blue, #fff); font-size: 17px; font-weight: 600; }
 .btn.primary:disabled { background: var(--control); color: var(--muted); opacity: 1; }
 .btn.small { min-height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; flex: none; }
 .btn.danger { color: var(--negative); }
@@ -162,33 +192,60 @@ a { color: var(--accent); text-decoration: none; }
 .btn:active:not(:disabled), .tool-tile:active, .row.choice:active, .field.picker:active:not(:disabled),
 .round:active, .pick:active { transform: scale(.97); filter: brightness(1.12); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.log-actions { display: flex; gap: 6px; flex: none; }
+.log-actions .btn.small { padding: 0 10px; }
 .btns .btn:not(.small) { flex: 1 1 auto; }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); font-size: 15px; font-weight: 500;
            display: inline-flex; align-items: center; gap: 4px; }
 .linkish:active { opacity: .6; }
 
 .rows { display: flex; flex-direction: column; border-radius: var(--r-control); border: 1px solid var(--hairline);
-        background: rgb(185 211 249 / .025); overflow: hidden; }
+        background: rgb(var(--tint) / .03); overflow: hidden; }
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px;
        text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hairline); }
 .row:last-child { border-bottom: 0; }
-.row.choice.on { background: rgb(96 167 253 / .08); }
+.swatch { width: 26px; height: 26px; border-radius: 50%; flex: none; border: 1px solid var(--hairline2); }
+.row.choice.on { background: rgb(var(--tint) / .09); }
+.rows.theme-row { flex-direction: row; }
+.theme-row .row { flex: 1; width: auto; justify-content: center; gap: 4px; padding: 10px 4px;
+                  border-bottom: 0; border-right: 1px solid var(--hairline); text-align: center; }
+.theme-row .row:last-child { border-right: 0; }
+.theme-row .grow { flex: none; }
+.row.off .strong { color: var(--muted); }
 .row .k { color: var(--secondary); flex: none; }
 .row .v { margin-left: auto; text-align: right; overflow-wrap: anywhere; min-width: 0; }
 .row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--blue); flex: none; margin: 0; }
+.switch { width: 51px; height: 31px; border-radius: 999px; flex: none; padding: 0; position: relative;
+          background: var(--control); border: 1px solid var(--hairline2); transition: background .25s; }
+.switch .knob { position: absolute; top: 1px; left: 1px; width: 27px; height: 27px; border-radius: 50%;
+                background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .25s; }
+.switch.on { background: var(--accent); border-color: var(--accent); }
+.switch.on .knob { transform: translateX(20px); }
 .row .text { display: flex; flex-direction: column; gap: 2px; }
+.record-mark { display: inline-flex; vertical-align: -3px; margin-left: 5px; }
+.record-mark .icon { width: 16px; height: 16px; stroke-width: 2.6; }
+.record-mark.on { color: var(--positive); }
+.record-mark.warn { color: var(--warning); }
+.record-mark.off { color: var(--muted); }
+.row.record-missing .v { color: var(--muted); }
 
 .badge { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; font-size: 12px;
-         font-weight: 600; color: var(--accent); background: rgb(96 167 253 / .12); vertical-align: 1px; }
+         font-weight: 600; color: var(--accent); background: rgb(var(--tint) / .12); vertical-align: 1px; }
 .subhead { font-size: 13px; font-weight: 600; color: var(--secondary); margin-top: 4px; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
 .linkrow { display: flex; gap: 8px; }
+.keptpick { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--hairline); padding-top: 6px; }
+.update-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-control);
+                 background: rgb(var(--tint) / .10); border: 1px solid rgb(var(--tint) / .35); }
+.update-banner .grow { flex: 1; min-width: 0; }
+.update-banner .btn { width: auto; flex: none; }
+.keptpick > .row { border-bottom: 0; padding-left: 2px; padding-right: 2px; }
 .linkrow .input { flex: 1; min-width: 0; }
 .error { color: var(--negative); font-size: 15px; overflow-wrap: anywhere; }
 .footer { text-align: center; color: var(--muted); font-size: 12px; padding-top: 8px; }
 .req { display: flex; gap: 12px; align-items: flex-start; }
-.req .icon { width: 26px; height: 26px; margin-top: 1px; }
+.req > .icon { width: 26px; height: 26px; margin-top: 1px; }
 .req .text { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -206,16 +263,16 @@ a { color: var(--accent); text-decoration: none; }
 .step.waiting .mark::after { content: ""; grid-area: 1 / 1; width: 8px; height: 8px; border-radius: 50%;
                              background: var(--warning); }
 .step.done { color: var(--secondary); }
-.step.done .mark { background: var(--positive); border-color: transparent; color: #03150c; }
+.step.done .mark { background: var(--positive); border-color: transparent; color: #ffffff; }
 .step.failed { color: var(--negative); font-weight: 600; }
 .step.failed .mark { background: var(--negative); border-color: transparent; color: #fff; }
 .step:not(:last-child)::after { content: ""; position: absolute; left: 10.25px; top: 29px; height: 10px; width: 1.5px;
                                 background: var(--hairline2); transition: background-color .4s; }
-.step.done:not(:last-child)::after { background: rgb(76 195 138 / .5); }
+.step.done:not(:last-child)::after { background: rgb(var(--positive-rgb) / .5); }
 .progress-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .status { display: flex; flex-direction: column; gap: 8px; }
 
-.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgb(96 167 253 / .22);
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgb(var(--tint) / .25);
            border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .bar { height: 4px; border-radius: 2px; background: var(--control); overflow: hidden; }
@@ -233,8 +290,8 @@ a { color: var(--accent); text-decoration: none; }
 
 .task { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r-control);
         background: var(--control); border: 1px solid var(--hairline); transition: border-color .4s, background-color .4s; }
-.task.ok { border-color: rgb(76 195 138 / .35); background: rgb(76 195 138 / .06); }
-.task.bad { border-color: rgb(229 72 77 / .42); background: rgb(229 72 77 / .06); }
+.task.ok { border-color: rgb(var(--positive-rgb) / .4); background: rgb(var(--positive-rgb) / .07); }
+.task.bad { border-color: rgb(var(--negative-rgb) / .45); background: rgb(var(--negative-rgb) / .06); }
 .task .line { display: flex; gap: 10px; align-items: flex-start; }
 .task .line > .icon { width: 20px; height: 20px; margin-top: 1px; }
 .task .msg { font-size: 15px; overflow-wrap: anywhere; }
@@ -242,7 +299,7 @@ a { color: var(--accent); text-decoration: none; }
 .x .icon { width: 18px; height: 18px; }
 
 #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
-          padding-bottom: env(safe-area-inset-bottom); background: rgb(13 21 36 / .84);
+          padding-bottom: env(safe-area-inset-bottom); background: var(--bar);
           -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
           border-top: 1px solid var(--hairline); }
 #tabbar button { flex: 1; max-width: 200px; height: var(--tabbar); background: none; border: 0; display: flex;
@@ -256,13 +313,13 @@ a { color: var(--accent); text-decoration: none; }
    replaces another crosses over it in the same place. */
 #overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
            padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-           background: rgb(0 0 0 / .55); opacity: 0; visibility: hidden;
+           background: rgb(var(--scrim) / .4); opacity: 0; visibility: hidden;
            transition: opacity .3s var(--ease), visibility 0s linear .3s; }
 #overlay.show { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
 #overlay > * { grid-area: 1 / 1; }
 .popup { width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: var(--raised);
          border: 1px solid var(--hairline); border-radius: var(--r-popup); padding: 24px; display: flex;
-         flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / .5);
+         flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgb(var(--shadow) / .25);
          animation: popup-in .42s var(--ease) both; }
 .popup.out { animation: popup-out .24s ease-in both; pointer-events: none; }
 @keyframes popup-in { from { opacity: 0; transform: translateY(18px) scale(.95); } }
@@ -280,6 +337,23 @@ ol.guide li::before { content: counter(g); flex: none; width: 24px; height: 24px
                       background: var(--control); border: 1px solid var(--hairline); display: grid; place-items: center;
                       font-size: 13px; font-weight: 600; color: var(--accent); }
 ul.notes { margin: 0; padding-left: 18px; color: var(--secondary); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.popup .lead { font-size: 15px; overflow-wrap: anywhere; }
+.popup .tip { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.popup .tip .icon { margin-top: 1px; }
+.popup .wait { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--secondary); }
+.popup .wait.warning { color: var(--warning); }
+.popup h2 .badge { vertical-align: 3px; }
+.popup.reconnecting { align-items: center; text-align: center; padding: 32px 24px 28px;
+  background: radial-gradient(190px 170px at 50% 86px, rgb(var(--glow) / .4), rgb(var(--glow) / 0) 70%), var(--raised); }
+.popup.reconnecting img { width: 84px; height: 84px; border-radius: 20px; border: 1px solid var(--hairline);
+  object-fit: cover; flex: none; box-shadow: 0 10px 36px rgb(var(--glow) / .45); }
+.popup.reconnecting h2 { font-size: 21px; }
+.reconnect-dots { display: flex; gap: 12px; align-items: center; height: 10px; }
+.reconnect-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none;
+  animation: reconnect-dot 1.2s ease-in-out infinite; }
+.reconnect-dots span:nth-child(2) { animation-delay: .18s; }
+.reconnect-dots span:nth-child(3) { animation-delay: .36s; }
+@keyframes reconnect-dot { 0%, 100% { opacity: .25; transform: scale(.72); } 40% { opacity: 1; transform: scale(1); } }
 .bigcode { font: 600 40px/1 var(--mono); letter-spacing: 6px; text-align: center; padding: 16px 0;
            border-radius: var(--r-control); background: var(--control); border: 1px solid var(--hairline); }
 .otp-wrap { position: relative; display: block; }
@@ -288,18 +362,18 @@ ul.notes { margin: 0; padding-left: 18px; color: var(--secondary); font-size: 13
 .box { height: 52px; border-radius: 10px; background: var(--control); border: 1px solid var(--hairline);
        display: grid; place-items: center; font: 600 24px var(--mono);
        transition: border-color .2s, transform .25s var(--ease), background-color .2s; }
-.box.on { border-color: var(--accent); transform: translateY(-2px); background: rgb(96 167 253 / .08); }
+.box.on { border-color: var(--accent); transform: translateY(-2px); background: rgb(var(--tint) / .09); }
 
 /* Settings slides up over the dimmed app, and back down. */
 #sheet { position: fixed; inset: 0; z-index: 30; visibility: hidden; background: rgb(0 0 0 / 0);
          transition: background-color .4s var(--ease), visibility 0s linear .45s; }
-#sheet.show { visibility: visible; background: rgb(0 0 0 / .5); transition: background-color .4s var(--ease); }
+#sheet.show { visibility: visible; background: rgb(var(--scrim) / .4); transition: background-color .4s var(--ease); }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 10px); overflow-y: auto;
-         background: var(--page); border-radius: 14px 14px 0 0; border-top: 1px solid var(--hairline);
+         background: var(--page) radial-gradient(130% 480px at 50% 0, rgb(var(--glow) / .45), rgb(var(--glow) / 0)) no-repeat; border-radius: 14px 14px 0 0; border-top: 1px solid var(--hairline);
          overscroll-behavior: contain; transform: translateY(100%); transition: transform .45s var(--ease); }
 #sheet.show .sheet { transform: none; }
 .sheet-bar { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-             padding: 14px 20px; background: rgb(5 11 24 / .9); border-bottom: 1px solid var(--hairline);
+             padding: 14px 20px; background: var(--sheet-head); border-bottom: 1px solid var(--hairline);
              -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .sheet-bar h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .sheet-bar .linkish { justify-self: end; font-size: 17px; font-weight: 600; }
@@ -307,8 +381,22 @@ ul.notes { margin: 0; padding-left: 18px; color: var(--secondary); font-size: 13
               padding: 20px 20px calc(env(safe-area-inset-bottom) + 28px); }
 
 pre.log { margin: 0; max-height: 50vh; overflow: auto; font: 11px/1.45 var(--mono); white-space: pre-wrap;
-          word-break: break-word; padding: 12px; border-radius: var(--r-control); background: rgb(0 0 0 / .3);
+          word-break: break-word; padding: 12px; border-radius: var(--r-control); background: rgb(var(--tint) / .06);
           border: 1px solid var(--hairline); color: var(--secondary); }
+/* Settings' colors: the presets, then any other by its code or from the color picker. */
+.color-swatches { display: flex; margin: 0 -4px; }
+.color-swatch { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.color-swatch > span { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--hairline2); display: grid;
+                 place-items: center; transition: transform .22s var(--ease); }
+.color-swatch:active > span { transform: scale(.88); }
+.color-swatch .icon { width: 17px; height: 17px; stroke-width: 2.8; }
+.hexcode { display: inline-flex; align-items: center; gap: 1px; color: var(--secondary); font: 16px var(--mono); }
+.hexcode input { width: 7ch; padding: 4px 0; border: 0; outline: none; background: none; color: var(--text);
+                 font: inherit; text-transform: uppercase; }
+input[type=color] { -webkit-appearance: none; appearance: none; width: 34px; height: 34px; padding: 0; border: 0;
+                    border-radius: 50%; background: none; flex: none; cursor: pointer; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 1px solid var(--hairline2); border-radius: 50%; }
 .desc { white-space: pre-wrap; font-size: 15px; color: var(--secondary); overflow-wrap: anywhere; }
 .shots { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
 .shots img { height: 280px; border-radius: 14px; border: 1px solid var(--hairline); flex: none; scroll-snap-align: start;
@@ -319,12 +407,12 @@ pre.log { margin: 0; max-height: 50vh; overflow: auto; font: 11px/1.45 var(--mon
 #toast { position: fixed; left: 50%; z-index: 50; width: max-content; max-width: min(92vw, 520px);
          bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px); padding: 12px 16px; border-radius: 14px;
          background: var(--raised); border: 1px solid var(--hairline2); font-size: 15px;
-         box-shadow: 0 12px 32px rgb(0 0 0 / .45); pointer-events: none;
+         box-shadow: 0 12px 32px rgb(var(--shadow) / .22); pointer-events: none;
          opacity: 0; visibility: hidden; transform: translate(-50%, 16px) scale(.98);
          transition: opacity .25s, transform .4s var(--ease), visibility 0s linear .4s; }
 #toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0);
               transition: opacity .25s, transform .4s var(--ease); }
-#toast.bad { border-color: rgb(229 72 77 / .55); }
+#toast.bad { border-color: rgb(var(--negative-rgb) / .55); }
 
 /* The Picture in Picture's source: rendered (never inside anything hidden), but too small and faint to see. */
 #pipwrap { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; overflow: hidden; opacity: .02; pointer-events: none; }
@@ -335,6 +423,7 @@ pre.log { margin: 0; max-height: 50vh; overflow: auto; font: 11px/1.45 var(--mon
   .popup { animation-name: fade; }
   .sheet { transition: none; }
   .spinner { animation-duration: 2.4s; }
+  .reconnect-dots span { animation: none; opacity: .55; }
   .bar.indet > div { animation: none; width: 100%; opacity: .4; }
 }
 @keyframes fade { from { opacity: 0; } }
@@ -342,7 +431,7 @@ pre.log { margin: 0; max-height: 50vh; overflow: auto; font: 11px/1.45 var(--mon
 </head>
 <body>
 <main id="view"></main>
-<nav id="tabbar" aria-label="Tabs"></nav>
+<nav id="tabbar" aria-label="标签页"></nav>
 <div id="sheet"></div>
 <div id="overlay" role="dialog" aria-modal="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -399,7 +488,7 @@ const ICONS = {
   updown: 'M8 9.5l4-4 4 4M8 14.5l4 4 4-4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
-  refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15',
+  refresh: 'M20.5 15a9 9 0 1 1-2.1-9.4L23 10M23 4v6h-6',
   file: 'M7 3.5h7l4.5 4.5v12.5H7zM14 3.5V8h4.5',
   link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
   share: 'M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M5 11.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7.5',
@@ -413,8 +502,15 @@ const ICONS = {
   phone: 'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM11 18h2',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0',
   list: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
+  palette: 'M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.9 2-1.9 0-1.4-1.3-1.7-1.3-2.9 0-.9.7-1.7 1.8-1.7h2.2a3.8 3.8 0 0 0 3.8-3.8c0-3.9' +
+           '-3.8-6.7-8.5-6.7zM8 12.6v.01M9.4 8.5v.01M14.2 7.8v.01',
   sliders: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4M4 12h3M11 12h9M9 10v4',
   heart: 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z',
+  airplane: 'M12 3c.8 0 1.4.7 1.4 1.6v4.6l7.1 4.2v1.9l-7.1-2.1v4.1l2 1.5v1.6L12 19.5l-3.4.9v-1.6l2-1.5v-4.1l-7.1 2.1v-1.9' +
+            'l7.1-4.2V4.6C10.6 3.7 11.2 3 12 3z',
+  antenna: 'M12 10.4V21M12 10.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zM9 6a4.2 4.2 0 0 0 0 6M15 6a4.2 4.2 0 0 1 0 6' +
+           'M6.2 3.5a7.8 7.8 0 0 0 0 11M17.8 3.5a7.8 7.8 0 0 1 0 11',
+  wifi: 'M3.8 9.6a11.6 11.6 0 0 1 16.4 0M6.8 12.8a7.4 7.4 0 0 1 10.4 0M9.8 15.9a3.1 3.1 0 0 1 4.4 0M12 19.2v.01',
 };
 
 /** Four app tiles, for My apps (SideInstaller's square.grid.2x2). */
@@ -453,10 +549,12 @@ const kv = (k, v) => v == null || v === '' ? null : h('div', {class: 'row', 'dat
 
 function button(label, onclick, o = {}) {
   const cls = 'btn ' + (o.primary ? 'primary' : 'secondary') + (o.small ? ' small' : '') + (o.danger ? ' danger' : '');
-  return h('button', {class: cls, type: 'button', disabled: !!o.disabled, onclick, 'data-k': o.key}, o.icon && icon(o.icon), h('span', null, label));
+  return h('button', {class: cls, type: 'button', disabled: !!o.disabled, onclick, 'data-k': o.key,
+                      'aria-label': o.aria}, o.icon && icon(o.icon), h('span', null, label));
 }
 const primary = (label, onclick, o = {}) => button(label, onclick, Object.assign({primary: true}, o));
 const secondary = (label, onclick, o = {}) => button(label, onclick, o);
+
 
 function bar(pct) {
   return h('div', {class: 'bar' + (pct == null ? ' indet' : '')}, h('div', {style: pct == null ? null : 'width:' + pct + '%'}));
@@ -468,8 +566,18 @@ function dotLine(text, tone) {
 
 function brand(art, title, accessory, subtitle) {
   return h('header', {class: 'brand'},
-    h('img', {class: 'tile', src: art.includes('/') ? art : 'assets/' + art + '.png', alt: '', width: 72, height: 72}),
+    h('img', {class: 'tile', src: art.includes('/') ? art : 'assets/' + art + '.png?v=5', alt: '', width: 72, height: 72}),
     h('div', {class: 'titles'}, h('h1', null, title), subtitle && h('p', {class: 'sub'}, subtitle), accessory));
+}
+
+function updateBanner() {
+  if (taskFor('about')) return taskBox('about');
+  const u = S.update_available;
+  if (!u) return null;
+  return h('div', {class: 'update-banner'}, icon('install', 'accent'),
+    h('span', {class: 'grow strong'}, '有新版 ' + u.version),
+    secondary('忽略', () => act('ignore_update'), {small: true, disabled: busy()}),
+    primary('更新', () => act('update'), {small: true, disabled: busy()}));
 }
 
 function textInput(key, props) {
@@ -620,51 +728,54 @@ function fmtSize(b) {
 }
 /** Dates in the page's language, English, day first. */
 const DATE = {day: 'numeric', month: 'short', year: 'numeric'};
-function fmtDate(unix) { return new Date(unix * 1000).toLocaleDateString('en-GB', DATE); }
+function fmtDate(unix) { return new Date(unix * 1000).toLocaleDateString('zh-CN', DATE); }
 function fmtDay(text) {
   if (!text) return '';
   const t = Date.parse(text);
-  return isNaN(t) ? text : new Date(t).toLocaleDateString('en-GB', DATE);
+  return isNaN(t) ? text : new Date(t).toLocaleDateString('zh-CN', DATE);
 }
 function expiry(unix, long) {
-  if (!unix) return {text: 'Expiry unknown', tone: 'muted'};
+  if (!unix) return {text: '到期时间未知', tone: 'muted'};
   const s = unix - Date.now() / 1000;
-  if (s <= 0) return {text: 'Expired', tone: 'negative'};
-  const days = Math.floor(s / 86400), hours = Math.max(1, Math.floor(s / 3600));
-  if (long || days > 60) return {text: 'Until ' + fmtDate(unix), tone: 'muted'};
-  if (days < 1) return {text: `Expires in ${hours} hour${hours === 1 ? '' : 's'}`, tone: 'warning'};
-  return {text: `Expires in ${days} day${days === 1 ? '' : 's'}`, tone: days <= 2 ? 'warning' : 'muted'};
+  if (s <= 0) return {text: '已过期', tone: 'negative'};
+  const days = Math.floor(s / 86400), hours = Math.floor(s % 86400 / 3600);
+  if (long || days > 60) return {text: '有效期至 ' + fmtDate(unix), tone: 'muted'};
+  if (days < 1) return {text: hours < 1 ? `${Math.max(1, Math.floor(s / 60))} 分钟后到期`
+                                         : `${hours} 小时后到期`, tone: 'warning'};
+  return {text: hours ? `${days} 天 ${hours} 小时后到期` : `${days} 天后到期`,
+          tone: s <= 2 * 86400 ? 'warning' : 'muted'};
 }
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const channelName = ch => ch === 'stable' ? '正式版' : ch === 'nightly' ? '每夜版' : cap(ch);
 function hostOf(url) { try { return new URL(url).host; } catch (e) { return url; } }
 
 // --------------------------------------------------------------- the model
 
 const BUILT_IN = 'https://raw.githubusercontent.com/FrizzleM/SideInstaller/main/frizzlem.json';
 const ART = {sideinstaller: 'AppLogo', sidestore: 'SideStoreLogo', livecontainer: 'LiveContainerLogo',
-             madeira: 'MadeiraLogo', altstore: 'AltStoreLogo', custom: 'DownloadsLogo'};
+  'livecontainer-only': 'LiveContainerLogo', madeira: 'MadeiraLogo', altstore: 'AltStoreLogo', custom: 'DownloadsLogo'};
 const TOOLS = [
-  {id: 'pairing', title: 'Pairing', art: 'PairingLogo'},
+  {id: 'pairing', title: '配对', art: 'PairingLogo'},
   {id: 'jit', title: 'JIT', art: 'JITLogo'},
-  {id: 'certs', title: 'Certificates', art: 'CertsLogo'},
-  {id: 'entitlements', title: 'Entitlements', art: 'EntitlementsLogo'},
-  {id: 'apps', title: 'Sideloaded apps', art: 'AppsLogo'},
-  {id: 'sources', title: 'Sources', art: 'SourcesLogo'},
+  {id: 'certs', title: '证书', art: 'CertsLogo'},
+  {id: 'entitlements', title: '权限', art: 'EntitlementsLogo'},
+  {id: 'apps', title: '侧载应用', art: 'AppsLogo'},
+  {id: 'sources', title: '软件源', art: 'SourcesLogo'},
 ];
 /** The capabilities a free Apple ID can be granted, as SideInstaller lists them. */
 const CAPS = [
-  {id: 'INCREASED_MEMORY_LIMIT', name: 'Increased Memory Limit', memory: true},
-  {id: 'EXTENDED_VIRTUAL_ADDRESSING', name: 'Extended Virtual Addressing', memory: true},
-  {id: 'INCREASED_DEBUGGING_MEMORY_LIMIT', name: 'Increased Debugging Memory Limit', memory: true},
-  {id: 'APP_GROUPS', name: 'App Groups'},
+  {id: 'INCREASED_MEMORY_LIMIT', name: '提高内存上限', memory: true},
+  {id: 'EXTENDED_VIRTUAL_ADDRESSING', name: '扩展虚拟寻址', memory: true},
+  {id: 'INCREASED_DEBUGGING_MEMORY_LIMIT', name: '提高调试内存上限', memory: true},
+  {id: 'APP_GROUPS', name: 'App 群组'},
   {id: 'GAME_CENTER', name: 'Game Center'},
-  {id: 'IN_APP_PURCHASE', name: 'In-App Purchase'},
-  {id: 'INTER_APP_AUDIO', name: 'Inter-App Audio'},
+  {id: 'IN_APP_PURCHASE', name: 'App 内购买'},
+  {id: 'INTER_APP_AUDIO', name: 'App 间音频'},
   {id: 'HEALTHKIT', name: 'HealthKit'},
   {id: 'HOMEKIT', name: 'HomeKit'},
-  {id: 'PERSONAL_VPN', name: 'Personal VPN'},
-  {id: 'WIRELESS_ACCESSORY_CONFIGURATION', name: 'Wireless Accessory Configuration'},
-  {id: 'DATA_PROTECTION', name: 'Data Protection'},
+  {id: 'PERSONAL_VPN', name: '个人 VPN'},
+  {id: 'WIRELESS_ACCESSORY_CONFIGURATION', name: '无线配件配置'},
+  {id: 'DATA_PROTECTION', name: '数据保护'},
 ];
 const RECOMMENDED = CAPS.filter(c => c.memory).map(c => c.id);
 
@@ -672,20 +783,163 @@ let S = null;          // siboot's state, as api/state last sent it
 let lost = 0;          // polls in a row siboot didn't answer
 let quit = false;      // quit from this page
 const ui = {
-  route: 'install', settings: false, picker: false, advanced: false,
+  route: 'install', settings: false, picker: false, advanced: false, homeHelp: false, keptOpen: false, pickOpen: false, dlOpen: false, aniOpen: false,
   link: '', sourceUrl: '', anisetteUrl: '',
   caps: new Set(RECOMMENDED), appId: null, versionsAsked: null,
-  log: null, local: null, localId: 0, upload: null, runPopup: false, loaded: {},
+  log: null, local: null, localId: 0, upload: null, runPopup: false, loaded: {}, importing: false, backupFor: 0,
+  search: {}, history: null, unsaved: null,
 };
+
+// How siboot gets to this device, in the words every place uses (SideInstaller's ConnectionHelp): with a pairing file
+// that needs no VPN (`device.direct`), over Wi-Fi or Personal Hotspot, and over the backup connection only when that
+// didn't work; with any other, over Wi-Fi with Loopback on.
+const TRY_OTHER = '先试试另一个网络：正在用 Wi-Fi 就改用个人热点，正在用个人热点就改用 Wi-Fi。';
+const WHY_LOOPBACK = 'iOS 只允许 siboot V 通过回环 VPN 连接这台设备。设置一次即可。';
+const reachText = d => ({direct: '免回环直连可用', backup: d.direct ? '备用连接已开启' : '已就绪',
+                         network: d.direct ? '没有 Wi-Fi 或个人热点' : 'Wi-Fi 已关闭', loopback: '回环已关闭',
+                         failed: '连接失败'})[d.reach] || '未检查';
 
 const busy = () => !!(S && (S.run.running || (S.task && S.task.running)));
 /** The app siboot runs in, as the iPhone names it (Files, Settings): a-Shell or a-Shell mini. */
 const APP = () => (S && S.app_name) || 'a-Shell';
+/** This device's kind for words that name it: iPhone, iPad, or 设备 until a
+ * model identifier has said (the backend's device.kind, else its model). */
+const deviceKind = () => {
+  const d = (S && S.device) || {};
+  if (d.kind === 'iPhone' || d.kind === 'iPad') return d.kind;
+  if ((d.model || '').startsWith('iPhone')) return 'iPhone';
+  if ((d.model || '').startsWith('iPad')) return 'iPad';
+  return '设备';
+};
+const thisDevice = () => deviceKind() === '设备' ? '这台设备' : '这台 ' + deviceKind();
+const thisDeviceSpaced = () => deviceKind() === '设备' ? '这台设备' : '这台 ' + deviceKind() + ' ';
+const myDevice = () => deviceKind() === '设备' ? '我的设备' : '我的 ' + deviceKind();
 /** A stop the user asked for (Cancel, a popup closed): no error to show. */
 const cancelled = error => /cancelled\.$/i.test(error || '');
 const buildOf = key => (S.builds.find(b => b.key === key) || S.builds[0]);
 const taskFor = tool => (S.task && S.task.tool === tool ? S.task : null);
-const appArt = key => 'assets/' + (ART[key] || 'DownloadsLogo') + '.png';
+const appArt = key => 'assets/' + (ART[key] || 'DownloadsLogo') + '.png?v=5';
+
+
+// ---------------------------------------------------------------- theme
+
+const THEMES = {warm: '暖灰粉', mist: '雾粉', cocoa: '奶茶粉'};
+const THEME_META = {warm: ['dark', '#241a1e'], mist: ['light', '#f7eef1'], cocoa: ['dark', '#2a1e1a']};
+let themeNow = THEMES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : 'mist';
+function applyTheme(name) {
+  themeNow = THEMES[name] ? name : 'mist';
+  document.documentElement.dataset.theme = themeNow;
+  const [scheme, colour] = THEME_META[themeNow];
+  document.querySelector('meta[name="color-scheme"]').content = scheme;
+  document.querySelector('meta[name="theme-color"]').content = colour;
+}
+
+// ----------------------------------------------------------------- colors
+// The two colors picked in Settings (`main_color`, `secondary_color`), drawn as SideInstaller 2.7.0 does, but over
+// siboot V's own themes: nothing picked ('' in settings) is the theme as it is, 雾粉 by default. The main color fills
+// the buttons and gives text, icons and the glow their shade, moved only as far as they have to be to read on the
+// theme's cards; the secondary one gives the page, cards, popups and quiet buttons their hue, kept as light (雾粉) or
+// as dark (暖灰粉, 奶茶粉) as the theme's own. siboot V's 豆沙粉 pictures keep their colors either way.
+
+const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+const THEME_RGB = {
+  mist: {page: [247, 238, 241], card: [255, 255, 255], raised: [255, 255, 255], muted: [141, 107, 118], text: [51, 34, 42]},
+  warm: {page: [36, 26, 30], card: [50, 36, 42], raised: [61, 44, 52], muted: [176, 138, 150], text: [251, 243, 246]},
+  cocoa: {page: [42, 30, 26], card: [58, 42, 36], raised: [70, 52, 44], muted: [189, 154, 134], text: [253, 244, 238]},
+};
+/** 配色预设，主色副色同一套、各 9 个。主题（雾粉/暖灰粉/奶茶粉）是整套自定义配色，与配色二选一。 */
+const PRESETS = [['豆沙粉', 'C2567A'], ['蓝', '2669ED'], ['紫', '824AE4'], ['粉', 'DB2C87'], ['红', 'DB2B33'],
+                 ['橙', 'F97D14'], ['黄', 'F5BF0D'], ['绿', '118A41'], ['青', '0B8589']];
+
+const rgbOf = hex => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mix = (c, to, percent) => c.map((v, k) => Math.round(v + (to[k] - v) * percent / 100));
+/** WCAG's relative luminance, and its contrast ratio. */
+const luminance = c => [.2126, .7152, .0722].reduce((sum, part, i) => {
+  const v = c[i] / 255;
+  return sum + part * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+}, 0);
+function contrast(a, b) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+}
+/** `c` mixed with `to`, one percent more at a time, until it's `enough`. */
+function toward(c, to, enough) {
+  for (let percent = 0; percent < 100; percent++) {
+    const mixed = mix(c, to, percent);
+    if (enough(mixed)) return mixed;
+  }
+  return to;
+}
+const saturation = c => Math.max(...c) ? (Math.max(...c) - Math.min(...c)) / Math.max(...c) : 0;
+/** `c`'s hue, as bright and as strong as `like`: a pale color comes out weaker, a grey as a grey. */
+function toned(c, like) {
+  const low = Math.min(...c), range = Math.max(...c) - low, most = luminance(like);
+  const strength = saturation(like) * Math.min(saturation(c) / .6, 1);
+  for (let value = 255; value >= 0; value--) {
+    const t = c.map(v => Math.round(value * (1 - strength * (1 - (range ? (v - low) / range : 1)))));
+    if (luminance(t) <= most) return t;
+  }
+  return BLACK;
+}
+
+let colorShades = null;   // the main color's shades, for the Picture in Picture
+let painted = '';
+/** Draws the page in the colors picked, when they changed: those siboot sent the page with, then its state's. */
+function paint() {
+  const [main, secondary] = S ? [(S.settings || {}).main_color || '', (S.settings || {}).secondary_color || '']
+                              : (document.documentElement.dataset.colors || ',').split(',');
+  const now = themeNow + '|' + main + ',' + secondary;
+  if (now === painted) return;
+  painted = now;
+  colorShades = null;
+  const css = document.documentElement.style;
+  for (const k of ['--page', '--card', '--raised', '--bar', '--sheet-head', '--control', '--hairline', '--hairline2',
+                   '--muted', '--navy', '--blue', '--accent', '--tint', '--glow', '--shadow', '--scrim', '--seg', '--text', '--secondary', '--thumb',
+                   '--on-blue']) css.removeProperty(k);
+  if (!main && !secondary) return;
+  const base = THEME_RGB[themeNow] || THEME_RGB.mist, dark = themeNow !== 'mist';
+  const set = (k, c, alpha) => css.setProperty(k, alpha == null ? `rgb(${c.join(' ')})` : `rgb(${c.join(' ')} / ${alpha})`);
+  if (main) {
+    const fill = toward(rgbOf(main), dark ? WHITE : BLACK, c => contrast(c, base.card) >= 2);
+    const accent = toward(fill, dark ? WHITE : BLACK, c => contrast(c, base.card) >= 4.5);
+    const glow = mix(fill, WHITE, dark ? 15 : 45);
+    colorShades = {accent, glow};
+    set('--blue', fill);
+    set('--on-blue', contrast(fill, WHITE) >= 3 ? WHITE : dark ? base.page : base.text);
+    set('--accent', accent);
+    set('--navy', mix(fill, BLACK, 25));
+    css.setProperty('--tint', fill.join(' '));
+    css.setProperty('--glow', glow.join(' '));
+  }
+  if (secondary) {
+    const sec = rgbOf(secondary);
+    let page, card, raised, muted;
+    if (dark) {
+      page = toned(sec, base.page); card = toned(sec, base.card); raised = toned(sec, base.raised);
+      muted = toned(sec, base.muted);
+      const ice = toned(sec, [249, 185, 205]);
+      set('--control', ice, .08); set('--hairline', ice, .14); set('--hairline2', ice, .26); set('--seg', ice, .12);
+      css.setProperty('--shadow', '0 0 0'); css.setProperty('--scrim', '0 0 0');
+    } else {
+      page = mix(sec, WHITE, 90); card = mix(sec, WHITE, 94); raised = mix(sec, WHITE, 97);
+      muted = toward(mix(sec, [120, 120, 120], 25), BLACK, c => contrast(c, card) >= 4);
+      const hair = mix(sec, BLACK, 20);
+      set('--hairline', hair, .18); set('--hairline2', hair, .3); set('--seg', sec, .16);
+      css.setProperty('--shadow', sec.join(' '));
+      css.setProperty('--scrim', mix(sec, BLACK, 55).join(' '));
+    }
+    set('--page', page); set('--card', card); set('--raised', raised); set('--muted', muted);
+    // 文字色跟副色同色相：深底浅字、浅底深字，不再残留主题粉调。
+    const text = dark ? toned(sec, base.text)
+                      : toward(mix(sec, BLACK, 78), BLACK, c => contrast(c, card) >= 7);
+    set('--text', text);
+    set('--secondary', text, dark ? .64 : .68);
+    set('--thumb', dark ? raised : WHITE);
+    set('--bar', page, dark ? .88 : .86); set('--sheet-head', page, dark ? .92 : .9);
+    document.querySelector('meta[name="theme-color"]').content =
+      '#' + page.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+}
 
 // ---------------------------------------------------------------- talking
 
@@ -706,8 +960,10 @@ async function poll() {
     if (S && next.boot !== S.boot) { location.reload(); return; }
     // An answer that may predate a tap would undo what the tap showed.
     if (calm && since === actions) {
+      if (ui.unsaved && next.settings) Object.assign(next.settings, ui.unsaved);
       track(S, next);
       S = next;
+      applyTheme((S.settings || {}).theme);
     }
   } catch (e) {
     lost++;
@@ -729,7 +985,7 @@ async function act(action, args, quiet) {
     if (j && j.ok === false && j.message && !quiet) toast(j.message, true);
     return j || {};
   } catch (e) {
-    if (!quiet) toast('siboot isn’t answering.', true);
+    if (!quiet) toast('siboot V 没有响应。', true);
     return {ok: false};
   } finally {
     acting--;
@@ -737,6 +993,15 @@ async function act(action, args, quiet) {
   }
 }
 const answer = (id, value) => act('answer', {id, value});
+
+/** In a-Shell's own browser (the bridge's fallback), SwiftUI may show its
+ * navigator bar again when the page's size changes: siboot hides it again.
+ * In siboot's own full-screen view there is no bar; this does nothing. */
+let bridgeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(bridgeTimer);
+  bridgeTimer = setTimeout(() => act('bridge_bar', null, true), 250);
+});
 
 /** Picks what to install, shown at once; siboot's next state confirms it. */
 function choose(build, channel) {
@@ -749,10 +1014,21 @@ function choose(build, channel) {
 
 function ping() { if (!document.hidden) fetch('api/use', {method: 'POST'}).catch(() => {}); }
 setInterval(ping, 45000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ping(); pollSoon(); repaint(); } });
-// Hidden: another app came in front (siboot knows then that the app it opened did).
-const hidden = () => { try { navigator.sendBeacon('api/hidden'); } catch (e) { /* no beacon */ } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) hidden(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  ping(); pollSoon(); repaint();
+  // Back from Settings or WireGuard: what's on may have changed.
+  if (S && !busy()) act('check', {backup: !!(ui.local && ui.local.closeWhenOn)}, true);
+});
+// Hidden: another app came in front (siboot knows then that the app it opened did),
+// and 后台保活 starts; back in front it stops. Each word carries its time, so one
+// overtaken on the way is ignored. The beacon is what still gets out as iOS stops
+// the page; locking the screen hides it the same way.
+const hidden = () => { try { navigator.sendBeacon('api/hidden', String(Date.now())); } catch (e) { /* no beacon */ } };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hidden();
+  else fetch('api/visible', {method: 'POST', body: String(Date.now())}).catch(() => {});
+});
 window.addEventListener('pagehide', hidden);
 window.addEventListener('pageshow', () => repaint());
 
@@ -766,14 +1042,14 @@ function repaint() {
 /** Hands a link to iOS through siboot (a-Shell's browser opens no other app itself). */
 async function openLink(url) {
   const j = await act('open_url', {url}, true);
-  if (!j.ok) toast(j.message || 'It didn’t open. Is the app installed, and trusted in Settings › General › VPN & Device Management?', true);
+  if (!j.ok) toast(j.message || '没能打开。这个应用装好了吗？并已在「设置 › 通用 › VPN 与设备管理」中信任了吗？', true);
 }
 
 /** Copies through siboot (a-Shell's pbcopy), else the browser's clipboard. */
 async function copyText(text) {
   const j = await act('copy', {text}, true);
-  if (j.ok) return toast('Copied.');
-  try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch (e) { toast('Couldn’t copy.', true); }
+  if (j.ok) return toast('已复制。');
+  try { await navigator.clipboard.writeText(text); toast('已复制。'); } catch (e) { toast('无法复制。', true); }
 }
 
 // ------------------------------------------------------- Picture in Picture
@@ -790,30 +1066,38 @@ const pipCv = document.getElementById('pipcv'), pipCtx = pipCv.getContext('2d'),
 let pipWanted = '', pipSince = 0, pipWentHidden = false, pipShown = false, pipSeen = false;
 pipVid.srcObject = pipCv.captureStream(8);        // attached at load, not played
 const pipLogo = new Image();
-pipLogo.src = 'assets/SibootLogo.png';
+pipLogo.src = 'assets/SibootLogo.png?v=5';
 const PIP_FONT = '-apple-system, "SF Pro Display", system-ui, sans-serif';
-const PIP_GOOD = '#4cc38a', PIP_BAD = '#ff8a8e', PIP_SOFT = 'rgba(243,246,251,.78)';
+const PIP = {mist: {top: '#f9e3ea', page: '#f7eef1', glow: '232,162,180', text: '#33222a', soft: 'rgba(80,52,62,.72)', good: '#178a54', bad: '#cf2e35', accent: '#b84a6e', track: 'rgba(184,74,110,.18)'},
+             warm: {top: '#32242a', page: '#241a1e', glow: '196,106,132', text: '#fbf3f6', soft: 'rgba(245,226,233,.68)', good: '#3ecf8e', bad: '#ff6b6b', accent: '#e8a2b4', track: 'rgba(232,162,180,.22)'},
+             cocoa: {top: '#3a2a24', page: '#2a1e1a', glow: '209,138,95', text: '#fdf4ee', soft: 'rgba(248,232,220,.68)', good: '#3ecf8e', bad: '#ff6b6b', accent: '#eda27e', track: 'rgba(237,162,126,.22)'}};
+const pipTheme = () => colorShades
+  ? Object.assign({}, PIP[themeNow] || PIP.mist,
+                  {glow: colorShades.glow.join(','), accent: `rgb(${colorShades.accent.join(' ')})`})
+  : PIP[themeNow] || PIP.mist;
 
 /** What the Picture in Picture shows: lines [text, px, colour, weight]. */
 function pipFace() {
-  const L = (text, px, colour = '#f3f6fb', weight = 700) => [text, px, colour, weight];
+  const L = (text, px, colour = pipTheme().text, weight = 700) => [text, px, colour, weight];
   const status = S ? (S.run.running ? S.run.status : (S.task && S.task.status) || '') : '';
   if (pipWanted === 'pair') {
     const code = S && S.pairing && S.pairing.code;
-    if (code) return [L('Pairing code', 28, PIP_SOFT, 600), L(code.slice(0, 3) + ' ' + code.slice(3), 112)];
-    if (status.startsWith('Wrong code')) return [L('Wrong code', 60, PIP_BAD), L('Tap Pair with siboot again.', 26, '#f3f6fb', 500)];
-    if (S && !S.pairing) {
-      return S.device.paired ? [L('✓ Paired', 76, PIP_GOOD), L('Go back to ' + APP() + '.', 26, PIP_SOFT, 500)]
-                             : [L('Not paired', 56, PIP_BAD), L('See siboot for why.', 26, PIP_SOFT, 500)];
+    if (code) return [L('配对码', 28, pipTheme().soft, 600), L(code.slice(0, 3) + ' ' + code.slice(3), 112)];
+    if ((S && S.pairing && S.pairing.left) || status.startsWith('配对码不正确')) {
+      return [L('配对码不正确', 60, pipTheme().bad), L('请再次轻点「与 siboot V 配对」，获取新代码。', 26, pipTheme().text, 500)];
     }
-    return [L('Settings › Privacy & Security', 28, '#f3f6fb', 600), L('› Developer Mode', 28, '#f3f6fb', 600),
-            L('Tap Pair with siboot', 34)];
+    if (S && !S.pairing) {
+      return S.device.paired ? [L('✓ 已配对', 76, pipTheme().good), L('回到 ' + APP() + '。', 26, pipTheme().soft, 500)]
+                             : [L('未配对', 56, pipTheme().bad), L('请查看 siboot V 了解原因。', 26, pipTheme().soft, 500)];
+    }
+    return [L('设置 › 隐私与安全性', 28, pipTheme().text, 600), L('› 开发者模式', 28, pipTheme().text, 600),
+            L('轻点「与 siboot V 配对」', 34)];
   }
   if (pipWanted === 'certs') {
-    if (S && S.task && S.task.tool === 'certs') return [L('SideStore answered', 44), L('Go back to ' + APP() + '.', 26, PIP_SOFT, 500)];
-    return [L('Waiting for SideStore', 44), L('Export its certificate there.', 26, PIP_SOFT, 500)];
+    if (S && S.task && S.task.tool === 'certs') return [L('SideStore 已响应', 44), L('回到 ' + APP() + '。', 26, pipTheme().soft, 500)];
+    return [L('正在等待 SideStore', 44), L('请在那边导出它的证书。', 26, pipTheme().soft, 500)];
   }
-  return [L('siboot', 44)];
+  return [L('siboot V', 44)];
 }
 
 /** Splits `text` into lines no wider than `width` in the context's font (at most `max`). */
@@ -834,14 +1118,14 @@ function pipWrap(text, width, max) {
 function pipDraw() {
   const lines = pipFace(), c = pipCtx, W = pipCv.width, H = pipCv.height;
   const bg = c.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0d2a6e'); bg.addColorStop(1, '#050b18');
+  bg.addColorStop(0, pipTheme().top); bg.addColorStop(1, pipTheme().page);
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
   const glow = c.createRadialGradient(W * .2, 0, 0, W * .2, 0, W * .9);
-  glow.addColorStop(0, 'rgba(96,167,253,.18)'); glow.addColorStop(1, 'rgba(96,167,253,0)');
+  glow.addColorStop(0, `rgba(${pipTheme().glow},.5)`); glow.addColorStop(1, `rgba(${pipTheme().glow},0)`);
   c.fillStyle = glow; c.fillRect(0, 0, W, H);
   if (pipLogo.complete && pipLogo.naturalWidth) c.drawImage(pipLogo, 24, 20, 44, 44);
-  c.fillStyle = '#f3f6fb'; c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.font = `700 28px ${PIP_FONT}`; c.fillText('siboot', 78, 43);
+  c.fillStyle = pipTheme().text; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.font = `700 28px ${PIP_FONT}`; c.fillText('siboot V', 78, 43);
   c.textAlign = 'center';
   const rows = [];
   for (const [text, px, colour, weight] of lines) {
@@ -852,7 +1136,7 @@ function pipDraw() {
   const top = 76;
   let y = top + (H - top - 20 - rows.reduce((sum, [, px]) => sum + px * 1.25, 0)) / 2;
   for (const [r, px, colour, font] of rows) { c.font = font; c.fillStyle = colour; c.fillText(r, W / 2, y + px * .62); y += px * 1.25; }
-  c.fillStyle = (Date.now() / 500 | 0) % 2 ? '#050b18' : '#050b19'; c.fillRect(W - 1, H - 1, 1, 1);   // a new frame each time
+  c.fillStyle = pipTheme().page; c.globalAlpha = (Date.now() / 500 | 0) % 2 ? 1 : .99; c.fillRect(W - 1, H - 1, 1, 1); c.globalAlpha = 1;   // a new frame each time
 }
 let pipTick = 0;
 setInterval(() => { if (pipWanted || ++pipTick % 4 === 0) pipDraw(); }, 250);
@@ -870,13 +1154,11 @@ function startPip(kind) {
 }
 function stopPip() {
   if (!pipWanted) return;
-  pipWanted = '';
+  pipWanted = ''; pipShown = false;
   pipVid.pause();
   try {
-    if (inPip()) {
-      if (pipVid.webkitPresentationMode === 'picture-in-picture') pipVid.webkitSetPresentationMode('inline');
-      else if (document.exitPictureInPicture) document.exitPictureInPicture().catch(() => {});
-    }
+    if (pipVid.webkitPresentationMode === 'picture-in-picture') pipVid.webkitSetPresentationMode('inline');
+    else if (document.pictureInPictureElement === pipVid && document.exitPictureInPicture) document.exitPictureInPicture().catch(() => {});
   } catch (e) { /* gone already */ }
   render();
 }
@@ -896,20 +1178,28 @@ pipVid.addEventListener('webkitpresentationmodechanged', () => {
   }
   render();
 });
+pipVid.addEventListener('pause', () => setTimeout(keepPlaying, 50));
 // WebKit pauses the video once a-Shell leaves the front: a muted video may play again without a tap, and while it
 // plays a-Shell keeps running.
 function keepPlaying() { if (pipWanted && inPip() && pipVid.paused) pipVid.play().catch(() => {}); }
-pipVid.addEventListener('pause', () => setTimeout(keepPlaying, 50));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pipWanted) pipWentHidden = true; keepPlaying(); setTimeout(keepPlaying, 500); }
-  else pipFollow();
+  if (document.hidden) {
+    if (pipWanted) pipWentHidden = true;
+    // No asking here: hidden, the tap is spent and iOS refuses (device-proven);
+    // it already floats from the tap, just keep it playing.
+    keepPlaying(); setTimeout(keepPlaying, 500);
+  } else {
+    // Back in front: pipFollow decides when the wait is over.
+    pipFollow();
+  }
 });
 setInterval(keepPlaying, 1000);
 
 /** The Picture in Picture ends once its wait is over and the user is back in a-Shell: until then it keeps a-Shell
  *  running (iOS closes it itself when a-Shell comes back to the front). */
 function pipFollow() {
-  if (!pipWanted || !S || document.hidden || Date.now() - pipSince < 3000) return;
+  if (!pipWanted || !S) return;
+  if (document.hidden || Date.now() - pipSince < 3000) return;
   const waiting = pipWanted === 'pair' ? !!S.pairing || (S.question && S.question.kind === 'pairing') : !pipWentHidden;
   if (!waiting && (pipWentHidden || !busy())) stopPip();
 }
@@ -922,15 +1212,21 @@ function track(old, next) {
   if (JSON.stringify(old.choice) !== JSON.stringify(next.choice)) ui.versionsAsked = null;
   // A list read again (after an install, say) is read when its page next opens.
   if (old.apps && !next.apps) { delete ui.loaded.myapps; delete ui.loaded['tools/apps']; }
+  if (old.certs && !next.certs) delete ui.loaded['tools/certs'];
+  if (old.app_ids && !next.app_ids) delete ui.loaded['tools/entitlements'];
   if (next.run.running) ui.runPopup = false;
-  else if (old.run.running && (next.run.done || (next.run.error && !cancelled(next.run.error)))) ui.runPopup = true;
+  else if (old.run.running && (next.run.error ? !cancelled(next.run.error) : stepsLeft(next.run.done))) ui.runPopup = true;
   const t = old.task, n = next.task;
   if (t && t.running && n && !n.running && n.tool === t.tool && !toolShown(n.tool)) toast(n.error || n.result, !!n.error);
+  if (ui.local && ui.local.loopback && ui.local.closeWhenOn && next.device.vpn === true) {
+    ui.local = null;
+    toast('回环已开启' + (next.device.via ? ' · ' + next.device.via : '') + '。');
+  }
 }
 
 function toolShown(tool) {
   const r = ui.route;
-  if (tool === 'settings') return ui.settings;
+  if (tool === 'settings') return r === 'about';
   if (tool === 'about') return ui.settings || r === 'about';
   if (tool === 'install') return r === 'install' || r.startsWith('tools/sources');
   if (tool === 'apps') return r === 'myapps' || r === 'tools/apps';
@@ -991,12 +1287,13 @@ function skeleton(names, dir) {
 }
 
 function render() {
+  paint();
   drawTabbar();
   drawOverlay();
   if (!S) {
     if (built !== 'waiting') {
       built = 'waiting';
-      view.replaceChildren(h('div', {class: 'center'}, spinner(), meta('Connecting to siboot')));
+      view.replaceChildren(h('div', {class: 'center'}, spinner(), meta('正在连接 siboot V')));
     }
     drawSheet();
     return;
@@ -1006,47 +1303,54 @@ function render() {
   if (entering) {
     const dir = built === 'waiting' || built === null ? 'fade' : direction(built, r);
     built = r;
+    ui.search = {};
     if (r === 'install') skeleton(['top', 'header', 'app', 'req', 'surface', 'advanced', 'footer'], dir);
     else if (r === 'tools') skeleton(['top', 'title', 'grid'], dir);
     else if (r === 'about') skeleton(['top', 'header', 'body', 'footer'], dir);
     else skeleton(['top', 'header', 'body'], dir);
-    autoload(r);
   }
+  if (entering || ui.reach !== S.device.reach) autoload(r);
+  // A source that couldn't be fetched is fetched again as Sources opens.
+  if (entering && r === 'tools/sources' && !S.refreshing && S.sources.some(s => s.error)) act('sources_refresh', null, true);
   const J = JSON.stringify;
   const jobs = [];
   const fill = (name, sig, build) => jobs.push([slots[name], sig, build]);
   if (r === 'install') {
-    fill('top', 'top', topBar);
-    fill('header', J([S.device, S.run.running]), installHeader);
-    fill('app', J([S.choice, S.builds, S.custom, S.run.running, taskFor('install'), ui.picker, ui.upload, busy()]), appCard);
-    fill('req', J([S.device.vpn, S.run.running]), requirement);
+    fill('top', J(['top', busy()]), topBar);
+    fill('header', J([S.device, S.self_pair, S.direct, S.update_available, taskFor('about'), busy()]), installHeader);
+    fill('app', J([S.choice, S.builds, S.custom, S.downloads, S.run.running, taskFor('install'), ui.picker, ui.upload, ui.keptOpen, busy()]), appCard);
+    fill('req', J([S.device, S.self_pair, S.direct, S.run.running, busy(), ui.importing]), requirement);
     fill('surface', J([S.run, S.choice, S.custom, busy(), !!ui.upload, S.builds, ui.runPopup]), surface);
     fill('advanced', J([ui.advanced, S.choice, S.versions, S.builds, S.run.running]), advanced);
-    fill('footer', 'footer', () => h('p', {class: 'footer'}, 'an app by Frizzle'));
+    fill('footer', 'footer', () => h('p', {class: 'footer'}, '原作 FrizzleM · siboot V 由 888superman 维护'));
   } else if (r === 'myapps') {
-    fill('top', 'top', topBar);
-    fill('header', J(myApps()), myAppsHeader);
+    fill('top', J(['top', busy()]), topBar);
+    fill('header', J([myApps(), S.update_available, taskFor('about'), busy()]), myAppsHeader);
     fill('body', J([S.task, S.run.running, S.device.paired, S.apps, S.installed.length, S.catalog.length]), myAppsBody);
   } else if (r === 'tools') {
-    fill('top', 'top', topBar);
-    fill('title', 'title', () => h('h1', {class: 'page-title'}, 'Tools'));
+    fill('top', J(['top', busy()]), topBar);
+    fill('title', 'title', () => h('h1', {class: 'page-title'}, '工具'));
     fill('grid', J([S.updates.length]), toolGrid);
   } else if (r === 'about') {
-    fill('top', 'top', topBar);
-    fill('header', 'header', () => brand('SibootLogo', 'siboot', null, 'SideInstaller, from a terminal'));
-    fill('body', J([S.version, taskFor('about'), busy()]), aboutBody);
-    fill('footer', 'footer', () => h('p', {class: 'footer'}, 'an app by Frizzle'));
+    fill('top', J(['top', busy()]), topBar);
+    fill('header', J(['header', S.update_available, taskFor('about'), busy()]), () => [h('h1', {class: 'page-title'}, '设置'), updateBanner()]);
+    fill('body', J([S.account, S.anisette, S.anisette_servers, S.device, S.direct, S.downloads, ui.log,
+                    taskFor('settings'), taskFor('about'), S.version, busy(), S.loopback.wireguard && S.loopback.wireguard.error,
+                    ui.homeHelp, ui.dlOpen, ui.aniOpen, S.settings]), settingsBody);
+    fill('footer', 'footer', () => h('p', {class: 'footer'}, '原作 FrizzleM · siboot V 由 888superman 维护'));
   } else if (r.startsWith('tools/sources/')) {
     const key = r.slice('tools/sources/'.length);
-    fill('top', 'back', () => topBar('Sources', 'tools/sources'));
+    fill('top', 'back', () => topBar('软件源', 'tools/sources'));
     fill('header', J([key, S.catalog.some(a => a.key === key)]), () => sourceAppHeader(key));
-    fill('body', J([key, S.catalog, S.installed, S.task, busy()]), () => sourceAppBody(key));
+    loadHistory(key);
+    fill('body', J([key, S.catalog, S.installed, S.task, busy(), ui.history]), () => sourceAppBody(key));
   } else {
     const tool = TOOLS.find(t => r === 'tools/' + t.id);
-    fill('top', 'back', () => topBar('Tools', 'tools'));
+    fill('top', 'back', () => topBar('工具', 'tools'));
     fill('header', tool.id, () => brand(tool.art, tool.title));
     fill('body', J([S.task, S.run.running, S.device, S.account, S[dataOf(tool.id)], S.installed, S.sources,
-                    S.suggested, S.catalog, S.updates, S.refreshing, ui.appId, [...ui.caps]]), TOOL_BODIES[tool.id]);
+                    S.suggested, S.catalog, S.updates, S.refreshing, ui.appId, ui.importing, [...ui.caps], S.lc_apps,
+                    ui.search]), TOOL_BODIES[tool.id]);
   }
   const dirty = jobs.filter(([el, sig]) => el._sig !== sig);
   if (dirty.length) {
@@ -1060,28 +1364,38 @@ function render() {
 const dataOf = id => ({apps: 'apps', certs: 'certs', pairing: 'targets', jit: 'jit_apps', entitlements: 'app_ids',
                        sources: 'catalog'})[id];
 
-/** A tool's list is read when its page opens, once, when that needs no question. */
+/** A tool's list is read when its page opens, once, when that needs no question: this device's while it's in reach
+ *  (SideInstaller's readsDeviceQuietly), else as soon as it is. */
 function autoload(r) {
+  ui.reach = S.device.reach;
   if (ui.loaded[r] || busy()) return;
-  const d = S.device, a = S.account;
-  const load = (action, when) => { if (when) { ui.loaded[r] = true; act(action, null, true); } };
-  if (r === 'myapps' || r === 'tools/apps') load('apps', S.apps == null && d.paired);
-  if (r === 'tools/jit') load('jit_apps', S.jit_apps == null && d.paired);
-  if (r === 'tools/pairing') load('targets', S.targets == null && d.paired);
+  const a = S.account, near = S.device.paired && !['network', 'loopback', 'failed'].includes(S.device.reach);
+  // `auto`: not a tap, so on mobile data alone it doesn't ask for Mobile Data Mode (and isn't run).
+  const load = (action, when) => { if (when) { ui.loaded[r] = true; act(action, {auto: true}, true); } };
+  if (r === 'myapps' || r === 'tools/apps') load('apps', S.apps == null && near);
+  if (r === 'tools/jit') load('jit_apps', S.jit_apps == null && near);
+  if (r === 'tools/pairing') load('targets', S.targets == null && near);
   if (r === 'tools/certs') load('certs', S.certs == null && a.email);
   if (r === 'tools/entitlements') load('app_ids', S.app_ids == null && a.email);
 }
 
+function exitPopup() {
+  localPopup({title: '要退出 siboot V 吗？', ok: '退出', danger: true,
+    message: '在 ' + APP() + ' 中输入 sibootv 即可重新打开。',
+    onok: async () => { quit = true; await act('quit'); }});
+}
+
 function topBar(backLabel, backRoute) {
   return h('div', {class: 'topbar'},
-    backLabel ? h('button', {class: 'back', type: 'button', onclick: () => go(backRoute)}, icon('back'), backLabel) : h('span'),
-    h('button', {class: 'round', type: 'button', 'aria-label': 'Settings', onclick: openSettings}, icon('gear')));
+    backLabel ? h('button', {class: 'back', type: 'button', onclick: () => go(backRoute)}, icon('back'), backLabel)
+              : h('button', {class: 'round', type: 'button', 'aria-label': '退出', disabled: busy(), onclick: exitPopup}, icon('power')),
+    h('button', {class: 'round', type: 'button', 'aria-label': '关于', onclick: openSettings}, icon('about')));
 }
 
 // ---------------------------------------------------------------- tab bar
 
-const TABS = [['install', 'Install', 'install'], ['myapps', 'My apps', 'apps'], ['tools', 'Tools', 'tools'],
-              ['about', 'About', 'about']];
+const TABS = [['install', '安装', 'install'], ['myapps', '我的应用', 'apps'], ['tools', '工具', 'tools'],
+              ['about', '设置', 'gear']];
 function drawTabbar() {
   const bar = document.getElementById('tabbar');
   if (!bar.firstChild) {
@@ -1100,24 +1414,33 @@ function drawTabbar() {
 
 function installHeader() {
   const d = S.device;
+  const known = d.paired && d.name ? d.name + (d.ios ? ' · iOS ' + d.ios : '') : '';
   let dot;
-  if (d.vpn === true) dot = dotLine(d.paired && d.name ? d.name + (d.ios ? ' · iOS ' + d.ios : '') : 'Tunnel connected', 'positive');
-  else if (d.vpn === false) dot = dotLine('Tunnel off', 'negative');
-  else dot = dotLine(d.paired ? 'Paired with ' + (d.name || 'this iPhone') : 'Not paired yet', 'muted');
-  return brand('SibootLogo', 'siboot', dot);
+  if (!d.paired && !S.self_pair) dot = dotLine('尚未有配对文件', 'muted');
+  else if (d.reach === 'backup' && d.mobile) dot = dotLine('正在使用蜂窝数据', 'warning');
+  else if (d.reach === 'direct') dot = dotLine(known ? known + ' · 免回环' : '免回环直连可用', 'positive');
+  else if (d.reach === 'backup') dot = dotLine(known || reachText(d), 'positive');
+  else if (d.reach) dot = dotLine(reachText(d), d.reach === 'network' ? 'warning' : 'negative');
+  else if (d.vpn === true && d.mobile) dot = dotLine('正在使用蜂窝数据', 'warning');
+  else if (d.vpn === true) dot = dotLine(known || '回环已开启', 'positive');
+  else if (S.direct === 'ready') dot = dotLine('免回环直连可用', 'positive');
+  else if (S.direct === 'hotspot') dot = dotLine('纯蜂窝 · 免回环可能会提醒打开热点', 'warning');
+  else if (d.vpn === false) dot = dotLine('回环已关闭', 'negative');
+  else dot = dotLine(d.paired ? '已配对 ' + (d.name || thisDevice()) : '尚未配对', 'muted');
+  return [brand('SibootLogo', 'siboot V', dot), updateBanner()];
 }
 
 function appCard() {
   const running = S.run.running;
   const b = buildOf(S.choice.build);
-  const kids = [sectionTitle('install', 'Install')];
+  const kids = [sectionTitle('install', '安装')];
   kids.push(h('button', {class: 'field picker', type: 'button', disabled: running, 'aria-expanded': ui.picker ? 'true' : 'false',
                          onclick: () => { ui.picker = !ui.picker; render(); }},
     h('img', {class: 'appicon', src: appArt(b.key), alt: ''}), h('span', {class: 'grow ellipsis'}, b.name), icon('updown', 'muted')));
   if (ui.picker && !running) {
     kids.push(h('div', {class: 'menu', role: 'menu'}, S.builds.map(x => h('button', {type: 'button', role: 'menuitem', 'data-k': x.key,
       onclick: () => choose(x.key, S.choice.channel)},
-      h('img', {class: 'appicon', src: appArt(x.key), alt: ''}), h('span', null, x.name), x.key === b.key && icon('check', 'tick')))));
+      h('img', {class: 'appicon', src: appArt(x.key), alt: ''}), h('span', null, x.name + (x.key === 'sidestore' || x.key === 'livecontainer' || x.key === 'livecontainer-only' ? '(v)' : '')), x.key === b.key && icon('check', 'tick')))));
   }
   if (b.key === 'custom') kids.push(importControl());
   else if (b.channels.length > 1) {
@@ -1127,7 +1450,7 @@ function appCard() {
       b.channels.map((ch, i) => h('button', {
         type: 'button', role: 'radio', disabled: running, 'aria-checked': i === at ? 'true' : 'false',
         onclick: () => { if (i !== at) choose(b.key, ch); },
-      }, cap(ch)))));
+      }, channelName(ch)))));
   }
   if (taskFor('install')) kids.push(taskBox('install'));
   return card(kids);
@@ -1137,7 +1460,7 @@ function importControl() {
   const c = S.custom, up = ui.upload;
   const getLink = () => {
     const url = ui.link.trim();
-    if (!url) return toast('Paste a link first.', true);
+    if (!url) return toast('请先粘贴链接。', true);
     act('custom_link', {url});
   };
   const file = h('input', {type: 'file', onchange: e => { upload(e.target.files[0]); e.target.value = ''; }});
@@ -1145,22 +1468,33 @@ function importControl() {
     c && h('div', {class: 'field', 'data-k': 'picked'}, icon('file', 'accent'), h('div', {class: 'grow text'},
       h('div', {class: 'strong ellipsis'}, c.name + (c.version ? ' ' + c.version : '')),
       h('div', {class: 'meta ellipsis'}, [c.bundle_id, fmtSize(c.size)].filter(Boolean).join(' · ')),
-      c.recognized && h('div', {class: 'meta'}, 'Set up as ' + buildOf(c.recognized).name))),
+      c.recognized && h('div', {class: 'meta'}, '将按 ' + buildOf(c.recognized).name + ' 设置'))),
     h('label', {class: 'field pick', 'data-k': 'choose'}, file, icon(c ? 'refresh' : 'file', 'muted'),
-      h('span', {class: 'grow'}, up ? 'Sending ' + up.name : c ? 'Choose another IPA' : 'Choose an IPA'),
+      h('span', {class: 'grow'}, up ? '正在发送 ' + up.name : c ? '选择其他 IPA' : '选择一个 IPA'),
       up && h('span', {class: 'meta'}, up.pct + '%')),
     up && bar(up.pct),
-    h('div', {class: 'or'}, 'or'),
+    S.downloads.length ? h('button', {class: 'field pick', type: 'button', 'data-k': 'kept',
+        'aria-expanded': ui.keptOpen ? 'true' : 'false',
+        onclick: () => { ui.keptOpen = !ui.keptOpen; render(); }},
+      icon('install', 'muted'), h('span', {class: 'grow'}, '从已下载选择'),
+      icon('chevron', 'chev muted')) : null,
+    ui.keptOpen && h('div', {class: 'rows'}, S.downloads.map(f => h('div', {class: 'row', 'data-k': f.file},
+      h('div', {class: 'grow text'}, h('div', {class: 'strong'}, f.name + (f.version ? ' ' + f.version : '')),
+        h('div', {class: 'meta'}, [f.build === 'custom' ? '临时包' : channelName(f.channel), fmtSize(f.size)].filter(Boolean).join(' · '))),
+      secondary('选择', async () => { const j = await act('custom_kept', {file: f.file});
+        if (j && j.ok) { ui.keptOpen = false; render(); } },
+                {small: true, disabled: busy()})))),
+    h('div', {class: 'or'}, '或'),
     h('div', {class: 'linkrow'},
-      textInput('link', {type: 'url', placeholder: 'Paste a download link', value: ui.link, inputmode: 'url', enterkeyhint: 'go',
+      textInput('link', {type: 'url', placeholder: '粘贴下载链接', value: ui.link, inputmode: 'url', enterkeyhint: 'go',
                          oninput: e => { ui.link = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') getLink(); }}),
-      secondary('Get', getLink, {disabled: busy()})),
+      secondary('获取', getLink, {disabled: busy()})),
   ];
 }
 
 function upload(file) {
   if (!file) return;
-  if (busy()) return toast('siboot is busy.', true);
+  if (busy()) return toast('siboot V 正忙。', true);
   ui.upload = {name: file.name, pct: 0};
   render();
   const x = new XMLHttpRequest();
@@ -1173,19 +1507,40 @@ function upload(file) {
     let j = {};
     try { j = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
     ui.upload = null;
-    if (!j.ok) toast(j.message || 'The upload failed.', true);
+    if (!j.ok) toast(j.message || '上传失败。', true);
     pollSoon();
   };
-  x.onerror = () => { ui.upload = null; toast('The upload stopped.', true); render(); };
+  x.onerror = () => { ui.upload = null; toast('上传已中断。', true); render(); };
   x.send(file);
 }
 
+/** What to put right before an install: the pairing file below iOS 27 (which connection it takes depends on it), then
+ *  what this device can't be reached without, as SideInstaller's ConnectionNote says it. Nothing while it's reached. */
 function requirement() {
-  if (S.run.running || S.device.vpn !== false) return null;
-  return card(h('div', {class: 'req'}, icon('warn', 'negative'), h('div', {class: 'text'},
-    h('div', {class: 'strong'}, 'Connect LocalDevVPN'),
-    meta('Open LocalDevVPN and tap Connect.'),
-    h('button', {class: 'linkish', type: 'button', onclick: () => act('check', null, true)}, icon('refresh'), 'Check again'))));
+  if (S.run.running) return null;
+  const d = S.device;
+  const note = (ic, tone, title, text, ...buttons) => card(h('div', {class: 'req'}, icon(ic, tone), h('div', {class: 'text'},
+    h('div', {class: 'strong'}, title), meta(text), h('div', {class: 'btns'}, buttons))));
+  const again = secondary('重新检查', checkConnection, {small: true, icon: 'refresh'});
+  if (!S.self_pair && !d.paired) {
+    return note('warn', 'negative', '导入配对文件',
+      'iOS ' + S.this_ios + ' 无法与自身配对，因此 siboot V 需要用电脑制作的配对文件连接。' + PAIRING_FILE,
+      importPairingButton({small: true}));
+  }
+  if (d.reach === 'network') {
+    return note('wifi', 'warning', '连接 Wi-Fi', d.direct
+      ? 'siboot V 通过 Wi-Fi 连接' + thisDevice() + '。附近没有 Wi-Fi？改打开个人热点即可，不需要任何设备加入。'
+      : 'siboot V 通过 Wi-Fi 连接' + thisDevice() + '。请先加入一个网络，然后重试。', again);
+  }
+  if (d.reach === 'loopback' || (!d.reach && d.vpn === false && S.direct !== 'ready' && S.direct !== 'hotspot')) {
+    return note('link', 'warning', '开启回环', WHY_LOOPBACK,
+      secondary('设置回环', loopbackLocal, {small: true, icon: 'link'}), again);
+  }
+  if (d.reach === 'failed') {
+    return note('warn', 'negative', '无法连接' + thisDevice(), TRY_OTHER,
+      d.backup && secondary('使用备用连接', loopbackLocal, {small: true, icon: 'link'}), again);
+  }
+  return null;
 }
 
 function surface() {
@@ -1203,26 +1558,40 @@ function stepMark(state) {
   return h('span', {class: 'mark'});
 }
 
+/** Whether a finished install leaves something to do or to know: with nothing left there's no popup, as the card says
+ *  the app is installed. */
+const stepsLeft = d => !!d && !!(d.trust || d.lc_certificate || (d.notes || []).length);
+
 function progressCard(r) {
   const stopped = cancelled(r.error);
-  const title = r.running ? 'Installing ' + r.name : r.done ? r.done.title : stopped ? 'Cancelled' : 'Stopped';
+  const title = r.running ? '正在安装 ' + r.name : r.done ? r.done.title : stopped ? '已取消' : '已停止';
   return card(
     h('div', {class: 'progress-head'}, h('div', {class: 'strong'}, title),
-      r.running ? secondary('Cancel', () => act('cancel'), {small: true})
-                : !ui.runPopup && !stopped &&
-                  h('button', {class: 'linkish', type: 'button', onclick: () => { ui.runPopup = true; render(); }}, 'Details')),
+      r.running ? secondary('取消', () => act('cancel'), {small: true})
+                : !ui.runPopup && !stopped && (r.error || stepsLeft(r.done)) &&
+                  h('button', {class: 'linkish', type: 'button', onclick: () => { ui.runPopup = true; render(); }},
+                    r.error ? '详情' : '剩余步骤')),
     h('ol', {class: 'steps'}, r.steps.map(s => h('li', {class: 'step ' + s.state, 'data-k': s.key}, stepMark(s.state), h('span', null, s.title)))),
-    r.running && h('div', {class: 'status'}, meta(r.status || 'Working'), bar(r.progress)),
-    !r.running && r.error && !stopped && h('p', {class: 'error'}, r.error));
+    r.running && h('div', {class: 'status'}, meta(r.status || '处理中'), bar(r.progress)),
+    !r.running && r.error && !stopped && h('p', {class: 'error'}, r.error),
+    r.done && r.done.open && h('div', {class: 'btns'},
+      secondary('打开 ' + r.name, () => openLink(r.done.open), {icon: 'out'})));
 }
 
 function installButton() {
   const c = S.choice, b = buildOf(c.build);
   const custom = b.key === 'custom';
-  const name = custom ? (S.custom ? S.custom.name : 'an IPA') : b.short;
+  const name = custom ? (S.custom ? S.custom.name : '一个 IPA') : b.short;
   const again = S.run.done && S.run.build === b.key && !c.version;
-  const label = again ? 'Reinstall' : 'Install ' + name + (c.version ? ' ' + c.version.version : '');
-  return primary(label, () => act('install'), {icon: again ? 'refresh' : 'install',
+  const label = again ? '重新安装' : '安装 ' + name + (c.version ? ' ' + c.version.version : '');
+  const other = b.key === 'livecontainer' ? 'livecontainer-only' : b.key === 'livecontainer-only' ? 'livecontainer' : null;
+  const covering = other && (S.installed || []).some(e => e.build === other);
+  const go = () => covering
+    ? localPopup({title: '将覆盖已安装的' + (other === 'livecontainer' ? '二合一版' : '独立版'),
+        message: 'LiveContainer 独立版与二合一版包名相同，不能共存，安装后将覆盖现有版本。用同一证书签名时数据不会丢，装回来数据还在。',
+        ok: '继续安装', onok: () => act('install')})
+    : act('install');
+  return primary(label, go, {icon: again ? 'refresh' : 'install',
                                                disabled: (custom && !S.custom) || busy() || !!ui.upload});
 }
 
@@ -1234,7 +1603,7 @@ function advanced() {
     ui.advanced = !open;
     if (ui.advanced) loadVersions();
     render();
-  }}, sectionTitle('sliders', 'Advanced'), icon('chevron', 'chev muted'));
+  }}, sectionTitle('sliders', '高级'), icon('chevron', 'chev muted'));
   if (!open) return card(head);
   const key = b.key + '|' + S.choice.channel;
   const v = S.versions && S.versions.key === key ? S.versions : null;
@@ -1249,11 +1618,11 @@ function advanced() {
     disabled: S.run.running, onclick}, h('div', {class: 'grow text'}, h('div', {class: 'strong'}, title),
     sub && h('div', {class: 'meta'}, sub)), on && icon('check', 'accent'));
   let body;
-  if (!v) body = h('div', {class: 'dotline'}, spinner(), 'Loading versions');
-  else if (v.error) body = [h('p', {class: 'error'}, v.error), secondary('Try again', () => { ui.versionsAsked = null; act('load_versions'); }, {small: true})];
-  else body = [h('div', {class: 'rows'}, row('latest', 'Latest', '', !picked, () => pick(null, null)),
+  if (!v) body = h('div', {class: 'dotline'}, spinner(), '正在加载版本');
+  else if (v.error) body = [h('p', {class: 'error'}, v.error), secondary('重试', () => { ui.versionsAsked = null; act('load_versions'); }, {small: true})];
+  else body = [h('div', {class: 'rows'}, row('latest', '最新版', '', !picked, () => pick(null, null)),
     v.list.map((rel, i) => row(rel.url, rel.version, fmtDay(rel.date), !!picked && picked.url === rel.url, () => pick(i, rel)))),
-    v.list.length === 0 && meta(S.choice.channel === 'nightly' ? 'Nightly always installs the latest build.' : 'No other versions.')];
+    v.list.length === 0 && meta(S.choice.channel === 'nightly' ? '每夜构建始终安装最新构建。' : '没有其他版本。')];
   return card(head, body);
 }
 
@@ -1277,17 +1646,17 @@ function myAppsHeader() {
   let dot = null;
   if (mine && mine.length) {
     const soon = mine.filter(needsRefresh).length;
-    dot = soon ? dotLine(soon === 1 ? '1 app needs refreshing' : soon + ' apps need refreshing', 'warning')
-               : dotLine(mine.length === 1 ? '1 app' : mine.length + ' apps', 'positive');
+    dot = soon ? dotLine(soon === 1 ? '1 个应用需要续签' : soon + ' 个应用需要续签', 'warning')
+               : dotLine(mine.length === 1 ? '1 个应用' : mine.length + ' 个应用', 'positive');
   }
-  return brand('AppsLogo', 'My apps', dot && [dot, refreshShortcut()]);
+  return [brand('AppsLogo', '我的应用', dot && [dot, refreshShortcut()]), updateBanner()];
 }
 
-/** Under the count: a shortcut that runs siboot refresh on a schedule (opens in Shortcuts through iOS). */
+/** Under the count: a shortcut that runs sibootv refresh on a schedule (opens in Shortcuts through iOS). */
 function refreshShortcut() {
-  const url = 'https://www.icloud.com/shortcuts/c4c9b418d575498ab65a0077354e41d0';
-  return h('p', {class: 'note'}, 'You can automate the refresh with ',
-    h('a', {href: url, onclick: e => { e.preventDefault(); openLink(url); }}, 'this shortcut'));
+  const url = 'https://www.icloud.com/shortcuts/c5b13623ff974713be8de1ac61e1d1bd';
+  return h('p', {class: 'note'}, '你可以用',
+    h('a', {href: url, onclick: e => { e.preventDefault(); openLink(url); }}, '这个快捷指令'), '自动续签。');
 }
 
 /** An app's own art when it's one of siboot's, its source's icon when it came from one. */
@@ -1299,35 +1668,35 @@ function myAppIcon(a) {
 
 function myAppsBody() {
   const mine = myApps();
-  const lasts = meta(S.account.free === false ? 'Apps on a paid team last a year.'
-                                              : 'Apps on a free Apple ID last 7 days. Refresh starts them again.');
+  const lasts = meta(S.account.free === false ? '付费团队的应用有效期为一年。'
+                                              : '免费 Apple ID 的应用有效期为 7 天，续签后重新计时。');
   if (!S.device.paired) {
     return [taskBox('apps'), S.installed.length
-      ? card(meta('Pair this iPhone again to see the apps siboot installed.'),
-          h('div', {class: 'btns'}, secondary('Pairing', () => go('tools/pairing'), {icon: 'link'})))
-      : card(meta('Apps siboot installs show up here, with how long they have left.'),
-          h('div', {class: 'btns'}, secondary('Go to Install', () => go('install'), {icon: 'install'})))];
+      ? card(meta('重新配对' + thisDevice() + '，即可查看 siboot V 安装的应用。'),
+          h('div', {class: 'btns'}, secondary('配对', () => go('tools/pairing'), {icon: 'link'})))
+      : card(meta('siboot V 安装的应用会显示在这里，并标明剩余有效期。'),
+          h('div', {class: 'btns'}, secondary('前往安装', () => go('install'), {icon: 'install'})))];
   }
   if (!mine) {
-    return [taskBox('apps'), card(lasts, h('div', {class: 'btns'}, primary('Load apps', () => act('apps'), {disabled: busy()})))];
+    return [taskBox('apps'), card(lasts, h('div', {class: 'btns'}, primary('加载应用', () => act('apps'), {disabled: busy()})))];
   }
   if (!mine.length) {
-    return [taskBox('apps'), card(meta('None of the apps siboot installed is on this iPhone.'),
-      h('div', {class: 'btns'}, secondary('Go to Install', () => go('install'), {icon: 'install'}),
-        secondary('Reload', () => act('apps'), {disabled: busy()})))];
+    return [taskBox('apps'), card(meta('siboot V 安装的应用都不在' + thisDeviceSpaced() + '上。'),
+      h('div', {class: 'btns'}, secondary('前往安装', () => go('install'), {icon: 'install'}),
+        secondary('重新加载', () => act('apps'), {disabled: busy()})))];
   }
   const row = a => {
     const e = expiry(a.expires);
     return h('div', {class: 'row', 'data-k': a.bundle_id}, myAppIcon(a),
       h('div', {class: 'grow text'}, h('div', {class: 'strong ellipsis'}, a.name),
         h('div', {class: 'meta'}, a.version && a.version + ' · ', h('span', {class: e.tone}, e.text))),
-      secondary('Refresh', () => act('refresh', {bundle_id: a.bundle_id}), {small: true, disabled: busy()}));
+      secondary('续签', () => act('refresh', {bundle_id: a.bundle_id}), {small: true, disabled: busy()}));
   };
   return [
     taskBox('apps'),
     card(h('div', {class: 'btns'},
-        primary(mine.length > 1 ? 'Refresh all' : 'Refresh', () => act('refresh'), {icon: 'refresh', disabled: busy()}),
-        secondary('Reload', () => act('apps'), {disabled: busy()})),
+        primary(mine.length > 1 ? '全部续签' : '续签', () => act('refresh'), {icon: 'refresh', disabled: busy()}),
+        secondary('重新加载', () => act('apps'), {disabled: busy()})),
       lasts),
     card(h('div', {class: 'rows'}, mine.map(row))),
   ];
@@ -1337,7 +1706,7 @@ function myAppsBody() {
 
 function toolGrid() {
   return h('div', {class: 'grid'}, TOOLS.map((t, i) => h('button', {class: 'tool-tile', type: 'button', style: '--t:' + i,
-    onclick: () => go('tools/' + t.id)}, h('img', {src: 'assets/' + t.art + '.png', alt: ''}), h('span', null, t.title),
+    onclick: () => go('tools/' + t.id)}, h('img', {src: 'assets/' + t.art + '.png?v=5', alt: ''}), h('span', null, t.title),
     t.id === 'sources' && S.updates.length > 0 && h('span', {class: 'count', 'aria-label': S.updates.length + ' updates'}, S.updates.length))));
 }
 
@@ -1350,15 +1719,15 @@ function taskBox(tool) {
     const stoppable = ['pairing', 'jit', 'install', 'about'].includes(tool);
     return h('div', {class: 'task', 'data-k': 'task'}, h('div', {class: 'line'}, spinner(), h('div', {class: 'grow text'},
       h('div', {class: 'strong'}, t.title), t.status && h('div', {class: 'meta'}, t.status)),
-      stoppable && secondary('Cancel', () => act('cancel_task'), {small: true})), t.progress != null && bar(t.progress));
+      stoppable && secondary('取消', () => act('cancel_task'), {small: true})), t.progress != null && bar(t.progress));
   }
   const ok = !t.error;
   return h('div', {class: 'task ' + (ok ? 'ok' : 'bad'), 'data-k': 'task'}, h('div', {class: 'line'},
     icon(ok ? 'check' : 'warn', ok ? 'positive' : 'negative'),
     h('div', {class: 'grow text'}, h('div', {class: 'msg'}, ok ? t.result : t.error),
       ok && tool === 'install' && ui.route !== 'install' &&
-        h('button', {class: 'linkish', type: 'button', onclick: () => go('install')}, 'Go to Install', icon('chevron'))),
-    h('button', {class: 'x', type: 'button', 'aria-label': 'Dismiss', onclick: dismiss}, icon('close'))));
+        h('button', {class: 'linkish', type: 'button', onclick: () => go('install')}, '前往安装', icon('chevron'))),
+    h('button', {class: 'x', type: 'button', 'aria-label': '关闭', onclick: dismiss}, icon('close'))));
 }
 
 function appsBody() {
@@ -1368,19 +1737,19 @@ function appsBody() {
     const e = expiry(a.expires);
     return h('div', {class: 'row', 'data-k': a.bundle_id},
       h('div', {class: 'grow text'}, h('div', {class: 'strong ellipsis'}, a.name, a.version && h('span', {class: 'meta'}, ' ' + a.version)),
-        h('div', {class: 'meta'}, h('span', {class: e.tone}, e.text), a.by_siboot ? ' · siboot' : '')),
-      a.refreshable && secondary('Refresh', () => act('refresh', {bundle_id: a.bundle_id}), {small: true, disabled: busy()}),
-      secondary('Delete', () => localPopup({title: 'Delete ' + a.name + '?', ok: 'Delete', danger: true,
-        message: 'Its data is deleted too.', onok: () => act('delete_app', {bundle_id: a.bundle_id})}),
+        h('div', {class: 'meta'}, h('span', {class: e.tone}, e.text), a.by_siboot ? ' · siboot V' : '')),
+      a.refreshable && secondary('续签', () => act('refresh', {bundle_id: a.bundle_id}), {small: true, disabled: busy()}),
+      secondary('删除', () => localPopup({title: '删除 ' + a.name + '?', ok: '删除', danger: true,
+        message: '其数据也会一并删除。', onok: () => act('delete_app', {bundle_id: a.bundle_id})}),
         {small: true, danger: true, disabled: busy()}));
   };
   return [
     taskBox('apps'),
-    card(meta('Apps on a free Apple ID expire after 7 days.'),
+    card(meta('免费 Apple ID 的应用 7 天后过期。'),
       h('div', {class: 'btns'},
-        primary(mine ? 'Refresh all' : 'Refresh', () => act('refresh'), {icon: 'refresh', disabled: busy() || !mine}),
-        secondary(apps ? 'Reload' : 'Load apps', () => act('apps'), {disabled: busy()}))),
-    apps && card(apps.length ? h('div', {class: 'rows'}, apps.map(row)) : meta('No sideloaded apps.')),
+        primary(mine ? '全部续签' : '续签', () => act('refresh'), {icon: 'refresh', disabled: busy() || !mine}),
+        secondary(apps ? '重新加载' : '加载应用', () => act('apps'), {disabled: busy()}))),
+    apps && card(apps.length ? h('div', {class: 'rows'}, apps.map(row)) : meta('没有侧载应用。')),
   ];
 }
 
@@ -1389,33 +1758,49 @@ function certsBody() {
   const row = c => {
     const e = expiry(c.expires, true);
     return h('div', {class: 'row', 'data-k': c.serial},
-      h('div', {class: 'grow text'}, h('div', {class: 'strong'}, c.name, c.current && h('span', {class: 'badge'}, 'In use')),
+      h('div', {class: 'grow text'}, h('div', {class: 'strong'}, c.name, c.current && h('span', {class: 'badge'}, '使用中')),
         h('div', {class: 'meta'}, '…' + c.serial.slice(-6) + ' · ', h('span', {class: e.tone}, e.text))),
-      c.current && secondary('Export', exportCert, {small: true, disabled: busy()}),
-      secondary('Revoke', () => localPopup({title: 'Revoke this certificate?', ok: 'Revoke', danger: true,
-        message: 'Apps signed with “' + c.name + '” stop opening until they’re signed again.',
+      c.current && secondary('导出', exportCert, {small: true, disabled: busy()}),
+      secondary('吊销', () => localPopup({title: '吊销此证书？', ok: '吊销', danger: true,
+        message: '用「' + c.name + '」签名的应用在重新签名之前将无法打开。',
         onok: () => act('revoke', {serial: c.serial})}), {small: true, danger: true, disabled: busy()}));
   };
   return [
     taskBox('certs'),
-    card(h('div', {class: 'btns'}, secondary(certs ? 'Reload' : 'Load certificates', () => act('certs'), {disabled: busy()})),
-      certs && (certs.length ? h('div', {class: 'rows'}, certs.map(row)) : meta('No certificates.'))),
-    card(sectionTitle('seal', 'SideStore’s certificate'),
-      meta('Sign with SideStore’s certificate so neither app revokes the other’s.'),
-      secondary('Use SideStore’s certificate', askSideStore, {icon: 'seal', disabled: busy()})),
+    card(h('div', {class: 'btns'}, secondary(certs ? '重新加载' : '加载证书', () => act('certs'), {disabled: busy()})),
+      certs && (certs.length ? h('div', {class: 'rows'}, certs.map(row)) : meta('没有证书。'))),
+    card(sectionTitle('file', '来自其他设备'),
+      meta('在另一台 iPhone 或 iPad 上导出了这个 Apple ID 的证书？导入 .p12 文件，siboot V 在这里也用它签名，' +
+           '这样免费 Apple ID 下两台设备都不会吊销对方的证书。'),
+      h('div', {class: 'btns'}, fileButton('导入证书', importCertificate))),
+    card(sectionTitle('seal', 'SideStore 的证书'),
+      meta('使用 SideStore 的证书签名，这样两个应用就不会互相吊销对方的证书。'),
+      secondary('使用 SideStore 的证书', askSideStore, {icon: 'seal', disabled: busy()})),
   ];
 }
 
 function exportCert() {
   localPopup({
-    art: 'CertsLogo', title: 'Export certificate', ok: 'Export',
-    message: 'Saves the certificate and its private key as a .p12 file.',
-    input: {type: 'password', placeholder: 'Password (optional)', autocomplete: 'new-password'},
+    art: 'CertsLogo', title: '导出证书', ok: '导出',
+    message: '将证书及其私钥保存为 .p12 文件。',
+    input: {type: 'password', placeholder: '密码（可选）', autocomplete: 'new-password'},
     onok: async password => {
       const j = await act('export_cert', {password});
       if (j.ok && j.file) offerFile(j.file);
     },
   });
+}
+
+/** A .p12 exported on another device, picked in Files, then its password. A wrong one is said with the popup still
+ *  open; siboot then checks that the certificate is this Apple ID's (App.import_certificate). */
+function importCertificate(file) {
+  if (file.size > 1 << 16) return toast(file.name + ' 不是 .p12 证书文件。', true);
+  readFile(file, data => localPopup({
+    art: 'CertsLogo', title: '导入证书', ok: '导入',
+    message: file.name + '。请输入导出时设置的密码；如果当时没有设置密码，请留空。',
+    input: {type: 'password', placeholder: '密码（可选）', autocomplete: 'off'},
+    check: async password => (await act('import_cert', {data, password})).ok === true,
+  }));
 }
 
 /** SideStore puts its .p12 in place of $(BASE64_CERT) and opens the link in Safari: this page's certificate
@@ -1427,43 +1812,160 @@ async function askSideStore() {
   if (!j.ok) stopPip();
 }
 
+/** A button that picks a small file in Files, for `picked`. A label around the file input, as the IPA picker: no
+ *  `accept`, which would grey out .mobiledevicepairing files. */
+function fileButton(label, picked, o = {}) {
+  if (busy() || ui.importing) return button(label, null, Object.assign({icon: 'file', disabled: true}, o));
+  const file = h('input', {type: 'file', onchange: e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (busy()) toast('siboot V 正忙。', true); else picked(f);
+  }});
+  return h('label', {class: 'btn pick ' + (o.primary ? 'primary' : 'secondary') + (o.small ? ' small' : ''),
+                     'data-k': o.key || label}, file, icon('file'), h('span', null, label));
+}
+/** A small file whole, in base64, for `done`. */
+function readFile(file, done) {
+  ui.importing = true;
+  render();
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try { await done(String(reader.result).split(',')[1] || ''); } finally { ui.importing = false; render(); }
+  };
+  reader.onerror = () => { ui.importing = false; render(); toast('无法读取 ' + file.name + '。', true); };
+  reader.readAsDataURL(file);
+}
+
+/** Import pairing file, as SideInstaller has it: a pairing file a computer made, picked in Files and sent whole (a
+ *  few KB, in base64). Below iOS 27, which can't pair with itself, the way to pair; from 27 on, optional. */
+const importPairingButton = (o = {}) => fileButton(o.label || '导入配对文件', importPairing,
+                                                   Object.assign({key: 'import-pairing'}, o));
+function importPairing(file) {
+  if (file.size > 1 << 20) return toast(file.name + ' 不是配对文件。', true);
+  readFile(file, async data => {
+    const j = await act('import_pairing', {name: file.name, data});
+    if (j.ok) toast(j.message);
+  });
+}
+
+/** Where a pairing file comes from. One with a lockdown record needs no VPN; iLoader's has both records, so Loopback
+ *  works with it as the backup. */
+const PAIRING_FILE = '在电脑上打开 iLoader，选择「Manage Pairing File」，再选择「Export」' +
+                     '（idevice_pair 的「Lockdown」文件和 jitterbugpair 的也可以）。将文件放入「文件」App，然后在此导入。';
+
+function pairingRecordRow(name, present, yes, no) {
+  return h('div', {class: 'row' + (present ? '' : ' record-missing'), 'data-k': name},
+    h('span', {class: 'k'}, name),
+    h('span', {class: 'v'}, present ? yes : no,
+      h('span', {class: 'record-mark ' + (present ? 'on' : 'off')}, icon(present ? 'check' : 'close'))));
+}
+
 function pairingBody() {
-  const d = S.device, t = S.targets;
+  const d = S.device, t = S.targets, own = S.self_pair, records = d.records || {};
   return [
     taskBox('pairing'),
-    card(sectionTitle('phone', 'This iPhone'),
-      d.paired ? h('div', {class: 'rows'}, kv('Name', d.name || 'iPhone'), kv('Model', d.model), kv('iOS', d.ios), kv('UDID', d.udid))
-               : meta('Not paired yet.'),
+    card(sectionTitle('phone', thisDevice()),
+      d.paired ? h('div', {class: 'rows'}, kv('名称', d.name || deviceKind()), kv('机型', d.model), kv('iOS', d.ios), kv('UDID', d.udid),
+                   kv('配对文件', d.imported),
+                   pairingRecordRow('Lockdown记录', records.lockdown,
+                                    '可免回环直连', '未包含，不能免回环直连'),
+                   pairingRecordRow('RemotePairing记录', records.remote,
+                                    '可开回环连接', '未包含，不能开回环连接'))
+               : meta(own ? '尚未配对。' : 'iOS ' + S.this_ios + ' 无法与自身配对：那需要 iOS 27。请改为导入电脑制作的配对文件。'),
       h('div', {class: 'btns'},
-        primary(d.paired ? 'Pair again' : 'Pair this iPhone', () => act('pair_again'), {disabled: busy()}),
-        d.paired && secondary('Export pairing file', async () => {
+        own && primary(d.paired ? '重新配对' : '配对' + thisDevice(), () => act('pair_again'), {disabled: busy()}),
+        importPairingButton({primary: !own}),
+        d.paired && secondary('导出配对文件', async () => {
           const j = await act('export_pairing');
           if (j.ok && j.file) offerFile(j.file);
-        }, {icon: 'share'}))),
-    card(sectionTitle('share', 'Apps'),
-      meta('Apps like SideStore and StikDebug need the pairing file.'),
-      t == null ? h('div', {class: 'btns'}, secondary('Find apps', () => act('targets'), {disabled: busy() || !d.paired}))
-      : t.length === 0 ? [meta('None of your apps uses a pairing file.'),
-                          h('div', {class: 'btns'}, secondary('Scan again', () => act('targets'), {disabled: busy()}))]
+        }, {icon: 'share'})),
+      own ? !(d.direct || records.lockdown) && meta('导入电脑制作的配对文件（iLoader 的，或 idevice_pair 的「Lockdown」）后，' +
+                              'siboot V 无需 VPN，通过 Wi-Fi 或个人热点即可连接。')
+          : meta(PAIRING_FILE)),
+    card(sectionTitle('share', '应用'),
+      meta('SideStore、StikDebug 等应用需要配对文件。'),
+      t == null ? h('div', {class: 'btns'}, secondary('查找应用', () => act('targets'), {disabled: busy() || !d.paired}))
+      : t.length === 0 ? [meta('你的应用中没有使用配对文件的。'),
+                          h('div', {class: 'btns'}, secondary('重新扫描', () => act('targets'), {disabled: busy()}))]
       : [h('div', {class: 'rows'}, t.map(x => h('div', {class: 'row', 'data-k': x.bundle_id},
-            h('div', {class: 'grow text'}, h('div', {class: 'strong'}, x.name), x.target !== x.name && h('div', {class: 'meta'}, x.target)),
-            secondary('Write', () => act('write_pairing', {bundle_id: x.bundle_id}), {small: true, disabled: busy()})))),
-         h('div', {class: 'btns'}, primary('Write to all', () => act('write_pairing'), {disabled: busy()}),
-           secondary('Scan again', () => act('targets'), {disabled: busy()}))]),
+            h('div', {class: 'grow text'}, h('div', {class: 'strong'}, x.name), x.target !== x.name && h('div', {class: 'meta'}, x.target),
+              x.copies && h('div', {class: 'meta break'}, x.bundle_id)),
+            secondary('写入', () => act('write_pairing', {bundle_id: x.bundle_id}), {small: true, disabled: busy()})))),
+         h('div', {class: 'btns'}, primary('写入全部', () => act('write_pairing'), {disabled: busy()}),
+           secondary('重新扫描', () => act('targets'), {disabled: busy()}))]),
   ];
+}
+
+const JIT_NAMES = {universal: 'Universal', legacy: 'Legacy', geode: 'Geode', macios: 'maciOS'};
+/** Tools › JIT's choices, kept in settings.json (siboot X's): `patch` saved, the page drawn with it at once. */
+function saveSetting(patch) {
+  if (S) S.settings = Object.assign({}, S.settings || {}, patch);
+  render();
+  act('settings', {settings: patch});
+}
+/** The app's JIT script on an iPhone with TXM, as siboot X and iLoader X offer it: Universal, Legacy, Geode and maciOS
+ *  answer the app's JIT requests while it runs (an emulator, LiveContainer's apps). Auto: StikDebug's lists, else what
+ *  siboot found in the app's code, else Universal. Without TXM every app is attached and let go, so there's no pick.
+ *  Kept for the app, `sibootv openjit` too. An app inside LiveContainer keeps its own, under "lc:" and its identifier. */
+function jitScriptPick(a, key = a.bundle_id) {
+  let saved = ((S.settings || {}).jit_scripts || {})[key] || '';
+  if (!JIT_NAMES[saved]) saved = '';
+  const opt = (v, label) => h('option', {value: v, selected: saved === v}, label);
+  return h('select', {class: 'pick', 'aria-label': a.name + ' 的 JIT 脚本', onchange: e => {
+    const m = Object.assign({}, (S.settings || {}).jit_scripts || {});
+    if (e.target.value) m[key] = e.target.value; else delete m[key];
+    saveSetting({jit_scripts: m});
+  }}, opt('', '自动 (' + (JIT_NAMES[a.jit_auto] || 'Universal') + ')'), opt('universal', 'Universal'),
+     opt('legacy', 'Legacy'), opt('geode', 'Geode'), opt('macios', 'maciOS'));
+}
+/** A long list of apps can be searched, by name or bundle ID (SideInstaller 2.7.0): from this many on. */
+const SEARCHABLE = 8;
+const searchField = (key, list) => list && list.length >= SEARCHABLE && textInput(key, {
+  type: 'search', value: ui.search[key] || '', placeholder: '按名称或 Bundle ID 搜索',
+  'aria-label': '按名称或 Bundle ID 搜索', enterkeyhint: 'search',
+  oninput: e => { ui.search[key] = e.target.value; render(); },
+  onkeydown: e => { if (e.key === 'Enter') e.target.blur(); }});
+/** The rows of the apps the search leaves. */
+function foundRows(key, list, row) {
+  const said = list.length >= SEARCHABLE ? (ui.search[key] || '').trim() : '', q = said.toLowerCase();
+  const left = q ? list.filter(a => a.name.toLowerCase().includes(q) || a.bundle_id.toLowerCase().includes(q)) : list;
+  return left.length ? h('div', {class: 'rows'}, left.map(row)) : meta('没有找到「' + said + '」。');
 }
 
 function jitBody() {
   const list = S.jit_apps;
   return [
     taskBox('jit'),
-    card(meta('For emulators and other apps that need JIT.'),
-      h('div', {class: 'btns'}, secondary(list ? 'Reload' : 'Load apps', () => act('jit_apps'), {disabled: busy()})),
-      list && (list.length ? h('div', {class: 'rows'}, list.map(a => h('div', {class: 'row', 'data-k': a.bundle_id},
-          h('div', {class: 'grow strong ellipsis'}, a.name),
-          secondary('Enable JIT', () => act('jit', {bundle_id: a.bundle_id, name: a.name}), {small: true, icon: 'bolt', disabled: busy()}))))
-        : meta('No app here can use JIT. Apps siboot installs can.'))),
+    card(meta('适用于模拟器和其他需要 JIT 的应用。在快捷指令中：sibootv openjit 加上应用的 Bundle ID。'),
+      h('div', {class: 'btns'}, secondary(list ? '重新加载' : '加载应用', () => act('jit_apps'), {disabled: busy()})),
+      list && list.length > 0 && !S.jit_txm && meta(thisDeviceSpaced() + '没有 TXM：每个应用都会被附加后立即释放，在此启用 JIT 只需这样。'),
+      searchField('jit', list),
+      list && (list.length ? foundRows('jit', list, a => h('div', {class: 'row', 'data-k': a.bundle_id},
+          h('div', {class: 'grow text'}, h('div', {class: 'strong ellipsis'}, a.name),
+            S.jit_txm ? jitScriptPick(a) : h('div', {class: 'meta'}, '附加后即释放')),
+          secondary('启用 JIT', () => act('jit', {bundle_id: a.bundle_id, name: a.name}), {small: true, icon: 'bolt', disabled: busy()})))
+        : meta('这里没有能使用 JIT 的应用。siboot V 安装的应用可以。'))),
+    lcJitCard(),
   ];
+}
+/** Tools › JIT › In LiveContainer (siboot X 2.9.0): LiveContainer's apps, read in its own Documents (its hidden and
+ *  locked ones, and those it shares with LiveContainer2 and 3, left out), each opened with JIT at once: LiveContainer
+ *  started with the app as its selected one, no LiveContainer screen in between. `sibootv openjit lc` and the
+ *  identifier shown. */
+function lcJitCard() {
+  const list = S.lc_apps;
+  return card(sectionTitle('bolt', '在 LiveContainer 中'),
+    meta('LiveContainer 内的应用，打开时立即启用 JIT。在快捷指令中：sibootv openjit lc 加上此处显示的标识符。'),
+    h('div', {class: 'btns'}, secondary(list ? '重新加载' : '加载 LiveContainer 的应用', () => act('lc_apps'), {disabled: busy()})),
+    searchField('lc', list),
+    list && (list.length ? foundRows('lc', list, a => h('div', {class: 'row', 'data-k': 'lc:' + a.bundle_id},
+        h('div', {class: 'grow text'}, h('div', {class: 'strong ellipsis'}, a.name),
+          h('div', {class: 'meta break'}, a.bundle_id),
+          S.jit_txm ? jitScriptPick({bundle_id: a.bundle_id, name: a.name, jit_auto: 'universal'}, 'lc:' + a.bundle_id)
+                    : h('div', {class: 'meta'}, '附加后即释放')),
+        secondary('启用 JIT', () => act('jit', {lc: true, bundle_id: a.bundle_id, name: a.name}), {small: true, icon: 'bolt', disabled: busy()})))
+      : meta('LiveContainer 在此没有应用。其隐藏和锁定的应用，以及与 LiveContainer2 和 3 共享的应用，不会列出。')));
 }
 
 function entitlementsBody() {
@@ -1476,21 +1978,21 @@ function entitlementsBody() {
   const n = ui.caps.size;
   return [
     taskBox('entitlements'),
-    card(meta('Add capabilities to an App ID, then reinstall the app.'),
-      h('div', {class: 'btns'}, secondary(ids ? 'Reload' : 'Load App IDs', () => act('app_ids'), {disabled: busy()})),
+    card(meta('为 App ID 添加功能权限，然后重新安装应用。'),
+      h('div', {class: 'btns'}, secondary(ids ? '重新加载' : '加载 App ID', () => act('app_ids'), {disabled: busy()})),
       ids && (ids.length ? h('div', {class: 'rows'}, ids.map(a => h('button', {class: 'row choice' + (a.id === ui.appId ? ' on' : ''),
           type: 'button', 'data-k': a.id, onclick: () => { ui.appId = a.id; render(); }},
           h('div', {class: 'grow text'}, h('div', {class: 'strong'}, a.name), h('div', {class: 'meta ellipsis'}, a.identifier)),
           a.id === ui.appId && icon('check', 'accent'))))
-        : meta('No App IDs yet.'))),
-    sel && card(sectionTitle('seal', 'Capabilities for ' + sel.name),
+        : meta('尚无 App ID。'))),
+    sel && card(sectionTitle('seal', sel.name + ' 的功能权限'),
       h('div', {class: 'btns'},
-        secondary('Recommended', () => { ui.caps = new Set(RECOMMENDED); render(); }, {small: true}),
-        secondary('All', () => { ui.caps = new Set(CAPS.map(c => c.id)); render(); }, {small: true}),
-        secondary('None', () => { ui.caps = new Set(); render(); }, {small: true})),
-      group('Memory and performance', CAPS.filter(c => c.memory)),
-      group('Other', CAPS.filter(c => !c.memory)),
-      primary(n ? 'Enable ' + n : 'Choose capabilities', () => act('capabilities', {app_id: sel.id, capabilities: [...ui.caps]}),
+        secondary('推荐', () => { ui.caps = new Set(RECOMMENDED); render(); }, {small: true}),
+        secondary('全部', () => { ui.caps = new Set(CAPS.map(c => c.id)); render(); }, {small: true}),
+        secondary('不选', () => { ui.caps = new Set(); render(); }, {small: true})),
+      group('内存与性能', CAPS.filter(c => c.memory)),
+      group('其他', CAPS.filter(c => !c.memory)),
+      primary(n ? '启用 ' + n + ' 项' : '选择功能权限', () => act('capabilities', {app_id: sel.id, capabilities: [...ui.caps]}),
               {disabled: !n || busy()})),
   ];
 }
@@ -1498,7 +2000,7 @@ function entitlementsBody() {
 function sourcesBody() {
   const addSource = () => {
     const url = ui.sourceUrl.trim();
-    if (!url) return toast('Paste a link first.', true);
+    if (!url) return toast('请先粘贴链接。', true);
     act('add_source', {url}).then(j => { if (j.ok) { ui.sourceUrl = ''; render(); } });
   };
   const appRow = a => h('button', {class: 'row choice', type: 'button', 'data-k': a.key,
@@ -1508,59 +2010,76 @@ function sourcesBody() {
     icon('chevron', 'muted'));
   return [
     taskBox('install'),
-    S.updates.length > 0 && card(sectionTitle('refresh', 'Updates'), h('div', {class: 'rows'}, S.updates.map(u => h('div', {class: 'row', 'data-k': u.bundle_id},
-      h('div', {class: 'grow text'}, h('div', {class: 'strong'}, u.name), h('div', {class: 'meta'}, 'Version ' + u.version)),
-      secondary('Get', () => act('source_get', {key: u.key, index: 0}), {small: true, disabled: busy()}))))),
-    card(sectionTitle('list', 'Apps', S.refreshing && spinner()),
+    S.updates.length > 0 && card(sectionTitle('refresh', '更新'), h('div', {class: 'rows'}, S.updates.map(u => h('div', {class: 'row', 'data-k': u.bundle_id},
+      h('div', {class: 'grow text'}, h('div', {class: 'strong'}, u.name), h('div', {class: 'meta'}, '版本 ' + u.version)),
+      secondary('获取', () => act('source_get', {key: u.key, url: u.url}), {small: true, disabled: busy()}))))),
+    card(sectionTitle('list', '应用', S.refreshing && spinner()),
       S.catalog.length ? h('div', {class: 'rows'}, S.catalog.map(appRow))
-                       : meta(S.refreshing ? 'Loading sources…' : 'No apps yet.')),
-    card(sectionTitle('link', 'Sources'),
+                       : meta(S.refreshing ? '正在加载软件源…' : '尚无应用。')),
+    card(sectionTitle('link', '软件源'),
       h('div', {class: 'rows'}, S.sources.map(src => h('div', {class: 'row', 'data-k': src.url},
         h('div', {class: 'grow text'}, h('div', {class: 'strong'}, src.name), h('div', {class: 'meta break'}, src.url),
           src.error && h('div', {class: 'meta negative'}, src.error)),
-        src.url !== BUILT_IN && secondary('Remove', () => act('remove_source', {url: src.url}), {small: true, danger: true})))),
-      S.suggested.length > 0 && [h('div', {class: 'subhead'}, 'Suggested'), h('div', {class: 'rows'}, S.suggested.map(src =>
+        src.url !== BUILT_IN && secondary('移除', () => act('remove_source', {url: src.url}), {small: true, danger: true})))),
+      S.suggested.length > 0 && [h('div', {class: 'subhead'}, '推荐'), h('div', {class: 'rows'}, S.suggested.map(src =>
         h('div', {class: 'row', 'data-k': src.url}, h('div', {class: 'grow strong'}, src.name),
-          secondary('Add', () => act('add_source', {url: src.url}), {small: true, icon: 'plus'}))))],
-      h('div', {class: 'subhead'}, 'Add a source'),
+          secondary('添加', () => act('add_source', {url: src.url}), {small: true, icon: 'plus'}))))],
+      h('div', {class: 'subhead'}, '添加软件源'),
       h('div', {class: 'linkrow'}, textInput('source', {type: 'url', placeholder: 'https://', value: ui.sourceUrl, inputmode: 'url',
         enterkeyhint: 'done', oninput: e => { ui.sourceUrl = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') addSource(); }}),
-        secondary('Add', addSource)),
-      h('div', {class: 'btns'}, secondary('Refresh sources', () => act('sources_refresh'), {icon: 'refresh', disabled: S.refreshing}))),
+        secondary('添加', addSource)),
+      h('div', {class: 'btns'}, secondary('刷新软件源', () => act('sources_refresh'), {icon: 'refresh', disabled: S.refreshing}))),
   ];
 }
 
 function remoteIcon(url, big) {
   const ok = typeof url === 'string' && url.startsWith('https://');
-  return h('img', {class: 'appicon' + (big ? ' big' : ''), src: ok ? url : 'assets/DownloadsLogo.png', alt: '', loading: 'lazy',
-                   referrerpolicy: 'no-referrer', onerror: e => { e.target.src = 'assets/DownloadsLogo.png'; }});
+  return h('img', {class: 'appicon' + (big ? ' big' : ''), src: ok ? url : 'assets/DownloadsLogo.png?v=5', alt: '', loading: 'lazy',
+                   referrerpolicy: 'no-referrer', onerror: e => { e.target.onerror = null; e.target.src = 'assets/DownloadsLogo.png?v=5'; }});
 }
 
 function sourceAppHeader(key) {
   const a = S.catalog.find(x => x.key === key);
-  if (!a) return brand('SourcesLogo', 'Sources');
+  if (!a) return brand('SourcesLogo', '软件源');
   return h('header', {class: 'brand'}, remoteIcon(a.icon, true), h('div', {class: 'titles'}, h('h1', {style: 'font-size:28px'}, a.name),
     (a.developer || a.subtitle) && h('p', {class: 'sub'}, a.developer || a.subtitle)));
 }
 
+/** The versions an app's page doesn't offer, read when it opens and again once its sources were (`catalog_at`). */
+function loadHistory(key) {
+  const a = S.catalog.find(x => x.key === key), of = key + ' ' + S.catalog_at;
+  if (!a || !a.more || (ui.history && ui.history.of === of)) return;
+  const read = ui.history = {of, versions: null};
+  act('source_history', {key}, true).then(j => {
+    if (j.ok) { read.versions = j.versions; render(); }
+    else if (ui.history === read) ui.history = null;        // asked again at the next poll
+  });
+}
+
+/** An app of a source: from each source and track the newest version this device's iOS runs, then the others. One it
+ *  can't run is greyed out, with why. */
 function sourceAppBody(key) {
   const a = S.catalog.find(x => x.key === key);
-  if (!a) return card(meta('This app isn’t in your sources any more.'));
+  if (!a) return card(meta('此应用已不在你的软件源中。'));
+  const older = ui.history && ui.history.of === key + ' ' + S.catalog_at ? ui.history.versions : null;
+  const version = said => v => h('div', {class: 'row' + (v.why ? ' off' : ''), 'data-k': v.url},
+    h('div', {class: 'grow text'}, h('div', {class: 'strong'}, v.version + (v.channel ? ' · ' + channelName(v.channel) : '')),
+      h('div', {class: 'meta'}, [fmtDay(v.date), fmtSize(v.size), v.source, !said && v.ios].filter(Boolean).join(' · ')),
+      said && v.why && h('div', {class: 'meta warning'}, v.why),
+      said && v.warning && h('div', {class: 'meta warning'}, v.warning)),
+    secondary('获取', () => act('source_get', {key, url: v.url}), {small: true, disabled: busy() || !!v.why}));
   const installed = S.installed.find(e => e.original_id === a.bundle_id);
   const shots = (a.screenshots || []).filter(u => typeof u === 'string' && u.startsWith('https://'));
   return [
     taskBox('install'),
     installed && card(h('div', {class: 'dotline'}, h('span', {class: 'dot positive'}),
-      'Installed' + (installed.version ? ': ' + installed.version : ''))),
+      '已安装' + (installed.version ? '：' + installed.version : ''))),
     (a.description || a.subtitle) && card(h('p', {class: 'desc'}, a.description || a.subtitle)),
     shots.length > 0 && h('div', {class: 'shots'}, shots.map(u => h('img', {src: u, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}))),
-    card(sectionTitle('install', 'Versions'),
-      a.versions.length ? h('div', {class: 'rows'}, a.versions.map((v, i) => h('div', {class: 'row', 'data-k': v.url},
-        h('div', {class: 'grow text'}, h('div', {class: 'strong'}, v.version + (v.channel ? ' · ' + cap(v.channel) : '')),
-          h('div', {class: 'meta'}, [fmtDay(v.date), fmtSize(v.size), v.source, v.min_os && 'iOS ' + v.min_os + '+'].filter(Boolean).join(' · ')),
-          v.warning && h('div', {class: 'meta warning'}, v.warning)),
-        secondary('Get', () => act('source_get', {key, index: i}), {small: true, disabled: busy()}))))
-      : meta('No versions listed.')),
+    card(sectionTitle('install', '最新版本'),
+      a.versions.length ? h('div', {class: 'rows'}, a.versions.map(version(true))) : meta('未列出任何版本。')),
+    a.more > 0 && (!older || older.length > 0) && card(sectionTitle('list', '版本历史', !older && spinner()),
+      older && h('div', {class: 'rows'}, older.map(version(false)))),
   ];
 }
 
@@ -1574,19 +2093,25 @@ function aboutBody() {
     h('div', {class: 'meta'}, what)), url && h('button', {class: 'linkish', type: 'button', 'aria-label': name, onclick: () => openLink(url)},
     icon('out', 'accent')));
   return [
-    card(h('p', null, 'siboot installs SideInstaller, SideStore, LiveContainer, Madeira, AltStore or any IPA on this iPhone, ' +
-                      'with no computer, and has SideInstaller’s tools.'),
-      meta('It runs in ' + APP() + ' and shows this page in its browser. Keep ' + APP() + ' open while siboot works: iOS stops ' +
-           'it in the background. While you pair, a Picture in Picture keeps it running. ' +
-           'Side by Side and Location spoofing are only in SideInstaller.')),
-    card(sectionTitle('about', 'siboot ' + S.version), taskBox('about'),
-      h('div', {class: 'btns'}, secondary('Check for updates', () => act('update'), {icon: 'refresh', disabled: busy()}))),
-    card(sectionTitle('heart', 'Thanks to'), h('div', {class: 'rows'},
-      credit('BariStore', 'The a-Shell engine (MIT)', 'https://github.com/barismd/BariStore'),
-      credit('idevice', 'Device protocols (MIT)', 'https://github.com/jkcoxson/idevice'),
+    brand('SibootLogo', 'siboot V', null, '在终端里运行的 SideInstaller'),
+    card(h('p', null, 'siboot 可以在' + thisDeviceSpaced() + '上安装 SideInstaller、SideStore、LiveContainer、Madeira、AltStore 或任意 IPA，' +
+                      '无需电脑，并带有 SideInstaller 的工具。'),
+      meta('它在 ' + APP() + ' 中运行，并在其浏览器中显示此页面。siboot 工作时请保持 ' + APP() + ' 打开：iOS 会停止后台运行的它。' +
+           '配对时，画中画会让它继续运行。' +
+           'Side by Side 和定位伪装只有 SideInstaller 有。'),
+      meta('siboot V 是 888superman 维护的非官方简体中文版，V 取自 vaeann；原作是 FrizzleM 的 siboot。' +
+           '与原版的区别：全中文界面、全屏显示（无 a-Shell 工具栏），启动命令为 sibootv，' +
+           '安装与更新走 888superman 的仓库；其中 SideStore 与 LiveContainer 是 vaeann 的优化版。')),
+    card(sectionTitle('about', 'siboot V ' + S.version), taskBox('about'),
+      h('div', {class: 'btns'}, secondary('检查更新', () => act('update'), {icon: 'refresh', disabled: busy()}))),
+    card(sectionTitle('heart', '特别感谢'), h('div', {class: 'rows'},
+      credit('FrizzleM', '原作 siboot 与 SideInstaller', 'https://github.com/FrizzleM/siboot'),
+      credit('BariStore', 'a-Shell 引擎（MIT）', 'https://github.com/barismd/BariStore'),
+      credit('idevice', '设备协议（MIT）', 'https://github.com/jkcoxson/idevice'),
+      credit('ldprobe', '免 VPN 连接的方法', 'https://github.com/zhosix/ldprobe'),
       credit('StikDebug', 'JIT', 'https://github.com/StephenDev0/StikDebug'),
-      credit('SideStore, LiveContainer, AltStore, Madeira', 'The apps siboot installs', null),
-      credit('a-Shell', 'The terminal siboot runs in', 'https://github.com/holzschu/a-shell'))),
+      credit('SideStore、LiveContainer、AltStore、Madeira', 'siboot V 所安装的应用', null),
+      credit('a-Shell', 'siboot V 运行所在的终端', 'https://github.com/holzschu/a-shell'))),
   ];
 }
 
@@ -1614,22 +2139,87 @@ function drawSheet() {
     clearTimeout(el._t);
     if (!el._body) {
       const body = h('div', {class: 'sheet-body'});
-      el.replaceChildren(h('div', {class: 'sheet', role: 'dialog', 'aria-label': 'Settings'},
-        h('div', {class: 'sheet-bar'}, h('span'), h('h2', null, 'Settings'),
-          h('button', {class: 'linkish', type: 'button', onclick: closeSettings}, 'Done')), body));
+      el.replaceChildren(h('div', {class: 'sheet', role: 'dialog', 'aria-label': '关于'},
+        h('div', {class: 'sheet-bar'}, h('span'), h('h2', null, '关于'),
+          h('button', {class: 'linkish', type: 'button', onclick: closeSettings}, '完成')), body));
       el._body = body;
       el.onclick = e => { if (e.target === el) closeSettings(); };
     }
     el.getBoundingClientRect();
     el.classList.add('show');
   }
-  const sig = JSON.stringify([S.account, S.anisette, S.anisette_servers, S.device, S.downloads, ui.log,
-                             taskFor('settings'), taskFor('about'), S.version, busy()]);
+  const sig = JSON.stringify([S.version, taskFor('about'), busy()]);
   if (el._body._sig !== sig) {
     const at = el._body._sig === undefined ? null : measure(el._body);
-    patch(el._body, sig, settingsBody);
+    patch(el._body, sig, aboutBody);
     flip(at);
   }
+}
+
+/** A settings switch, in siboot V's own switch style. */
+const switchRow = (label, key, sub) => h('div', {class: 'row', 'data-k': key},
+  h('div', {class: 'grow text'}, h('div', {}, label), sub && h('div', {class: 'meta'}, sub)),
+  h('button', {class: 'switch' + ((S.settings || {})[key] ? ' on' : ''), type: 'button', role: 'switch',
+               'aria-checked': (S.settings || {})[key] ? 'true' : 'false', 'aria-label': label,
+               onclick: () => saveSetting({[key]: !(S.settings || {})[key]})},
+    h('span', {class: 'knob'})));
+
+/** A color as it's in Settings, six hex digits: nothing picked is the theme's own (雾粉's by default). */
+const COLOR_DEFAULT = {main_color: {mist: 'C2567A', warm: 'E8A2B4', cocoa: 'EDA27E'},
+                       secondary_color: {mist: 'F7EEF1', warm: '241A1E', cocoa: '2A1E1A'}};
+const colorNow = key => (S.settings || {})[key] || COLOR_DEFAULT[key][themeNow];
+let colorTimer = 0;
+/** Shown at once, and kept once the picker rests: it sends a color for each move in it. 雾粉's own is kept as '',
+ *  so it's the theme's again. */
+function queueColors(picked) {
+  S.settings = Object.assign({}, S.settings, picked);
+  ui.unsaved = Object.assign({}, ui.unsaved, picked);
+  applyTheme(themeNow);
+  render();
+  clearTimeout(colorTimer);
+  colorTimer = setTimeout(async () => {
+    const saving = ui.unsaved;
+    await act('settings', {settings: saving});
+    if (ui.unsaved === saving) ui.unsaved = null;
+  }, 300);
+}
+const colorMode = () => !!((S.settings || {}).main_color || (S.settings || {}).secondary_color);
+function pickTheme(name) {
+  applyTheme(name);
+  queueColors({theme: themeNow, main_color: '', secondary_color: ''});
+}
+function pickColor(key, hex) {
+  // 选配色主题就不生效：主副色都写明，没选的那边用当前生效值补上。
+  const other = key === 'main_color' ? 'secondary_color' : 'main_color';
+  queueColors({[key]: hex, [other]: (S.settings || {})[other] || colorNow(other)});
+}
+const clearColors = () => queueColors({main_color: '', secondary_color: ''});
+function colorRows(key, title, desc) {
+  const now = colorNow(key);
+  const digits = text => text.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 6);
+  // Six digits count as they're typed; a short code ("26E") once typing ends, and anything else goes back.
+  const typed = e => {
+    const d = digits(e.target.value);
+    if (d !== e.target.value.toUpperCase()) e.target.value = d;
+    if (d.length === 6) pickColor(key, d);
+  };
+  const done = e => {
+    const d = digits(e.target.value);
+    if (d.length === 3) pickColor(key, d.replace(/./g, '$&$&'));
+    e.target.value = colorNow(key);
+  };
+  return [h('div', {class: 'subhead'}, title + (desc ? ' · ' + desc : '')),
+    h('div', {class: 'color-swatches', role: 'radiogroup', 'aria-label': title, 'data-k': key}, PRESETS.map(([name, hex]) =>
+      h('button', {class: 'color-swatch', type: 'button', role: 'radio', 'aria-label': name, 'aria-checked': String(colorMode() && now === hex),
+                   'data-k': name, onclick: () => pickColor(key, hex)},
+        h('span', {style: `background:#${hex};color:${contrast(rgbOf(hex), WHITE) >= 3 ? '#fff' : '#33222a'}`},
+          colorMode() && now === hex && icon('check'))))),
+    h('div', {class: 'rows', 'data-k': key + '-custom'}, h('div', {class: 'row'}, h('span', {class: 'grow'}, '自定义'),
+      h('label', {class: 'hexcode'}, '#', h('input', {type: 'text', value: now, maxlength: 7, 'aria-label': title + '十六进制色号',
+        autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', oninput: typed, onchange: done,
+        onkeydown: e => { if (e.key === 'Enter') e.target.blur(); }})),
+      h('input', {type: 'color', value: '#' + now.toLowerCase(), 'aria-label': title,
+                  oninput: e => pickColor(key, digits(e.target.value))})))];
 }
 
 function settingsBody() {
@@ -1639,56 +2229,135 @@ function settingsBody() {
   const custom = S.anisette && !S.anisette_servers.includes(S.anisette);
   const useAnisette = () => {
     const url = ui.anisetteUrl.trim();
-    if (!url) return;
-    act('anisette', {url}).then(j => { if (j.ok) { ui.anisetteUrl = ''; render(); } });
+    if (!url) return toast('请输入服务器地址。', true);
+    let parsed = null;
+    try { parsed = new URL(url); } catch (e) {}
+    if (!parsed || !['https:', 'http:'].includes(parsed.protocol) || !parsed.host)
+      return toast('服务器地址不对，应以 https:// 开头。', true);
+    act('anisette', {url}).then(j => {
+      if (j.ok) { ui.anisetteUrl = ''; ui.aniOpen = false; render(); }
+      else toast(j.message || '服务器地址不对。', true);
+    });
   };
   return [
     card(sectionTitle('person', 'Apple ID'),
-      a.email ? h('div', {class: 'rows'}, kv('Apple ID', a.email), kv('Team', a.team ? a.team_name + ' (' + a.team + ')' : ''),
-                  kv('Type', a.free == null ? '' : a.free ? 'Free' : 'Paid'))
-              : meta('Not signed in.'),
+      a.email ? h('div', {class: 'rows'}, kv('Apple ID', a.email), kv('团队', a.team ? a.team_name + ' (' + a.team + ')' : ''),
+                  kv('类型', a.free == null ? '' : a.free ? '免费' : '付费'))
+              : meta('未登录。'),
       a.email && h('div', {class: 'btns'},
-        a.team && secondary('Change team', () => act('forget_team')),
-        secondary('Sign out', () => localPopup({title: 'Sign out?', ok: 'Sign out', danger: true,
-          message: 'Installed apps keep working until they expire.', onok: () => act('sign_out')}), {danger: true}))),
-    card(sectionTitle('lock', 'Anisette server'),
-      meta('Auto tries each server in turn.'),
-      h('div', {class: 'rows'}, radio('Auto', !S.anisette, () => act('anisette', {url: ''})),
-        S.anisette_servers.map(u => radio(hostOf(u), S.anisette === u, () => act('anisette', {url: u}))),
-        custom && radio(hostOf(S.anisette), true, () => {})),
-      h('div', {class: 'linkrow'}, textInput('anisette', {type: 'url', placeholder: 'Custom server URL', value: ui.anisetteUrl,
+        a.team && secondary('更换团队', () => act('forget_team'), {disabled: busy()}),
+        secondary('退出登录', () => localPopup({title: '要退出登录吗？', ok: '退出登录', danger: true,
+          message: '已安装的应用在到期前仍可继续使用。', onok: () => act('sign_out')}), {danger: true, disabled: busy()}))),
+    card(sectionTitle('lock', 'Anisette 服务器'),
+      ui.aniOpen && meta('自动模式会依次尝试每个服务器。'),
+      !ui.aniOpen && h('div', {class: 'rows'},
+        h('div', {class: 'row choice on'},
+          h('span', {class: 'grow'}, S.anisette ? hostOf(S.anisette) : '自动'),
+          icon('check', 'accent'))),
+      !ui.aniOpen && h('div', {class: 'btns', style: 'justify-content:center;padding-top:4px'},
+        h('button', {class: 'linkish', type: 'button', 'aria-expanded': 'false',
+                     onclick: () => { ui.aniOpen = true; render(); }}, '展开')),
+      ui.aniOpen && h('div', {class: 'rows'},
+        radio('自动', !S.anisette,
+              () => { ui.aniOpen = false; act('anisette', {url: ''}); }),
+        S.anisette_servers.map(u => radio(hostOf(u), S.anisette === u,
+              () => { ui.aniOpen = false; act('anisette', {url: u}); })),
+        custom && radio(hostOf(S.anisette), true, () => { ui.aniOpen = false; render(); })),
+      ui.aniOpen && h('div', {class: 'linkrow'}, textInput('anisette', {type: 'url', placeholder: '自定义服务器 URL', value: ui.anisetteUrl,
         inputmode: 'url', oninput: e => { ui.anisetteUrl = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') useAnisette(); }}),
-        secondary('Use', useAnisette))),
-    card(sectionTitle('phone', 'iPhone'),
+        secondary('使用', useAnisette)),
+      ui.aniOpen && h('div', {class: 'btns', style: 'justify-content:center;padding-top:4px'},
+        h('button', {class: 'linkish', type: 'button', 'aria-expanded': 'true',
+                     onclick: () => { ui.aniOpen = false; render(); }}, '收起'))),
+    card(sectionTitle('phone', deviceKind()),
       h('div', {class: 'rows'},
-        kv('Paired', d.paired ? d.name || 'Yes' : 'No'),
-        kv('LocalDevVPN', d.vpn == null ? 'Not checked' : d.vpn ? 'Connected' : 'Off'),
-        kv('Developer Mode', d.devmode == null ? 'Not checked' : d.devmode ? 'On' : 'Off')),
+        kv('已配对', d.paired ? d.name || d.imported || '是' : '否'),
+        (d.paired || S.self_pair) && d.reach && kv('连接', reachText(d)),
+        !d.reach && kv('本机回环', S.direct === 'ready' ? '免回环'
+          : S.direct === 'hotspot' ? '免回环 · 需打开热点'
+          : d.vpn == null ? '未检查' : d.vpn ? (d.via ? '已开启 · ' + d.via : '已开启') : '已关闭'),
+        d.backup && kv(d.direct ? '备用连接' : '回环',
+                       d.vpn == null ? '未检查' : d.vpn ? (d.via ? '已开启 · ' + d.via : '已开启') : '已关闭'),
+        h('div', {class: 'row', 'data-k': '后台保活'},
+          h('div', {class: 'grow text'}, h('div', {}, '后台保活'), h('div', {class: 'meta'}, '切后台保活 10 分钟')),
+          h('button', {class: 'switch' + ((S.settings || {}).keepalive === false ? '' : ' on'), type: 'button',
+                       role: 'switch', 'aria-checked': (S.settings || {}).keepalive === false ? 'false' : 'true',
+                       'aria-label': '后台保活',
+                       onclick: () => saveSetting({keepalive: (S.settings || {}).keepalive === false})},
+            h('span', {class: 'knob'}))),
+        switchRow('自动打开热点', 'auto_hotspot', ['纯蜂窝时用「',
+          h('a', {href: 'https://www.icloud.com/shortcuts/cac6c05dab5d404c9f403784f61b96bb',
+                  onclick: e => { e.preventDefault();
+                    openLink('https://www.icloud.com/shortcuts/cac6c05dab5d404c9f403784f61b96bb'); }}, '控制热点'),
+          '」快捷指令。']),
+        (S.settings || {}).auto_hotspot && h('div', {class: 'row', 'data-k': '打开热点延迟'},
+          h('div', {class: 'grow text'}, h('div', {}, '打开热点延迟'), h('div', {class: 'meta'}, '倒计时后打开')),
+          h('button', {class: 'linkish', type: 'button', 'aria-label': '减少延迟',
+                       onclick: () => saveSetting({hotspot_delay: Math.max(0, ((S.settings || {}).hotspot_delay ?? 3) - 1)})}, '−'),
+          h('span', {style: 'min-width:36px;text-align:center'}, String((S.settings || {}).hotspot_delay ?? 3) + ' 秒'),
+          h('button', {class: 'linkish', type: 'button', 'aria-label': '增加延迟',
+                       onclick: () => saveSetting({hotspot_delay: Math.min(10, ((S.settings || {}).hotspot_delay ?? 3) + 1)})}, '+')),
+        S.loopback.wireguard && S.loopback.wireguard.error && kv('WireGuard', '另一个应用正在响应它'),
+        (d.mobile || S.mobile.on) && kv('蜂窝数据模式', S.mobile.on ? '已开启（测试版）' : '开始操作时提供'),
+        kv('开发者模式', d.devmode == null ? '未检查' : d.devmode ? '已开启' : '已关闭')),
+      (d.paired || S.self_pair) && d.reach && meta(d.direct
+        ? 'siboot V 通过 Wi-Fi 或个人热点直接连接' + thisDevice() + '。' +
+          (d.backup ? '备用连接只在直连不上时使用。' : '')
+        : 'siboot V 通过 Wi-Fi 连接' + thisDevice() + '，需要开启回环。用电脑制作的 Lockdown 配对文件则无需 VPN。'),
+      d.backup && h('div', {class: 'rows'}, switchRow('暂停以切换 VPN', 'pause_for_vpn')),
+      d.backup && meta('适用于只有通过另一个 VPN 才能连上 Apple 的情况：iOS 同时只能运行一个 VPN。通过' +
+        (d.direct ? '备用连接' : '回环') + '安装时，会先暂停，等你切到自己的 VPN 完成 Apple 登录、下载和签名；' +
+        '然后再暂停一次，等你切回回环完成安装。'),
       taskBox('settings'),
       h('div', {class: 'btns'},
-        d.devmode !== true && secondary('Show Developer Mode in Settings', () => act('devmode_show'), {disabled: busy() || !d.paired}),
-        d.devmode === false && secondary('Turn on Developer Mode', () => localPopup({title: 'Turn on Developer Mode?', ok: 'Turn on',
-          message: 'Only works without a passcode. The iPhone restarts.', onok: () => act('devmode_on')}), {disabled: busy()}),
-        secondary('Check LocalDevVPN', () => act('check'), {disabled: busy()}),
-        d.paired && secondary('Forget pairing', () => localPopup({title: 'Forget the pairing?', ok: 'Forget', danger: true,
-          message: 'siboot pairs again next time.', onok: () => act('forget_pairing')}), {danger: true, disabled: busy()}))),
-    card(sectionTitle('file', 'Downloads'),
-      S.downloads.length ? h('div', {class: 'rows'}, S.downloads.map(f => h('div', {class: 'row', 'data-k': f.file},
+        d.devmode !== true && secondary('在「设置」中显示开发者模式', () => act('devmode_show'), {disabled: busy() || !d.paired}),
+        d.devmode === false && secondary('打开开发者模式', () => localPopup({title: '要打开开发者模式吗？', ok: '打开',
+          message: '仅在未设置锁屏密码时有效。' + deviceKind() + ' 将重新启动。', onok: () => act('devmode_on')}), {disabled: busy()}),
+        secondary('检查连接', checkConnection, {disabled: busy()}),
+        secondary(d.direct ? '备用连接' : S.direct === 'ready' || S.direct === 'hotspot' ? '免回环' : '设置回环', loopbackLocal),
+        d.paired && secondary('忘记配对', () => localPopup({title: '要忘记配对吗？', ok: '忘记', danger: true,
+          message: S.self_pair ? 'siboot V 下次会重新配对。' : 'siboot V 需要重新导入配对文件。',
+          onok: () => act('forget_pairing')}), {danger: true, disabled: busy()}))),
+    card(sectionTitle('file', '下载'),
+      S.downloads.length ? h('div', {class: 'rows'}, (ui.dlOpen ? S.downloads : S.downloads.slice(0, 3)).map(f => h('div', {class: 'row', 'data-k': f.file},
         h('div', {class: 'grow text'}, h('div', {class: 'strong'}, f.name + ' ' + f.version),
-          h('div', {class: 'meta'}, [cap(f.channel), fmtSize(f.size)].filter(Boolean).join(' · '))),
-        secondary('Delete', () => act('delete_download', {file: f.file}), {small: true, danger: true, disabled: busy()}))))
-      : meta('No downloads yet.')),
-    card(sectionTitle('list', 'Log'),
-      meta('Never includes passwords or codes.'),
-      h('div', {class: 'btns'}, secondary(ui.log == null ? 'Show log' : 'Reload', loadLog),
-        ui.log && secondary('Copy', () => copyText(ui.log))),
-      ui.log != null && h('pre', {class: 'log'}, ui.log || 'Empty.')),
-    card(sectionTitle('power', 'siboot ' + S.version), taskBox('about'),
+          h('div', {class: 'meta'}, [channelName(f.channel), fmtSize(f.size)].filter(Boolean).join(' · '))),
+        secondary('删除', () => act('delete_download', {file: f.file}), {small: true, danger: true, disabled: busy()}))))
+      : meta('暂无下载。'),
+      S.downloads.length > 3 && h('div', {class: 'btns', style: 'justify-content:center;padding-top:4px'},
+        h('button', {class: 'linkish', type: 'button', 'aria-expanded': ui.dlOpen ? 'true' : 'false',
+                     onclick: () => { ui.dlOpen = !ui.dlOpen; render(); }},
+          ui.dlOpen ? '收起' : '展开其余 ' + (S.downloads.length - 3) + ' 个'))),
+    card(sectionTitle('list', '日志', ui.log == null
+        ? h('span', {class: 'log-actions'},
+            secondary('显示', loadLog, {small: true, key: 'log-show', aria: '显示日志'}))
+        : h('span', {class: 'log-actions'},
+            secondary('刷新', loadLog, {small: true, key: 'log-refresh', aria: '重新加载日志'}),
+            secondary('复制', () => copyText(ui.log), {small: true, key: 'log-copy', aria: '复制日志', disabled: !ui.log}),
+            secondary('删除', deleteLog, {small: true, key: 'log-delete', aria: '删除日志', danger: true, disabled: busy()}),
+            secondary('隐藏', () => { ui.log = null; render(); }, {small: true, key: 'log-hide', aria: '隐藏日志'}))),
+      meta('绝不包含密码或验证码。'),
+      ui.log != null && h('pre', {class: 'log'}, ui.log || '为空。')),
+    card(sectionTitle('palette', '外观'),
+      h('div', {}, h('div', {class: 'subhead'}, '主题'),
+        h('div', {class: 'rows theme-row'}, ['mist', 'warm', 'cocoa'].map(name =>
+          radio(THEMES[name], !colorMode() && themeNow === name, () => pickTheme(name))))),
+      h('div', {}, h('div', {class: 'subhead'}, '配色'),
+        colorRows('main_color', '主色', '按钮和链接'), colorRows('secondary_color', '副色', '页面和卡片背景')),
+      colorMode() &&
+        h('div', {class: 'btns'}, secondary('恢复主题', clearColors))),
+    card(sectionTitle('power', 'siboot V ' + S.version), taskBox('about'),
       h('div', {class: 'btns'},
-        secondary('Check for updates', () => act('update'), {disabled: busy()}),
-        secondary('Quit siboot', () => localPopup({title: 'Quit siboot?', ok: 'Quit', danger: true,
-          message: 'Type siboot in ' + APP() + ' to open it again.',
-          onok: async () => { quit = true; await act('quit'); }}), {danger: true}))),
+        secondary('检查更新', () => act('update'), {disabled: busy()}),
+        secondary('添加到主屏幕', () => { ui.homeHelp = !ui.homeHelp; render(); }),
+        ui.homeHelp && h('div', {class: 'rows'},
+          h('div', {class: 'row'}, h('img', {class: 'appicon', src: 'assets/SibootLogo.png?v=5', alt: ''}),
+            h('div', {class: 'grow text'}, h('div', {class: 'strong'}, '用快捷指令添加到主屏幕'),
+              meta('1. 点「保存图标」，图标存到「文件」。2. 打开快捷指令，新建快捷指令，添加操作「执行命令」（' + APP() + ' 的），命令填 sibootv，「打开应用」选是。3. 命名 siboot V，点 ⓘ › 添加到主屏幕，图标选刚保存的那张。之后点主屏幕图标即可打开 siboot V。'))),
+          h('div', {class: 'btns'},
+            secondary('保存图标', async () => { const j = await act('save_icon'); if (j.message) toast(j.message, !j.ok); }),
+            secondary('打开快捷指令', () => act('home_screen')))),
+        secondary('退出 siboot V', exitPopup, {danger: true}))),
   ];
 }
 
@@ -1697,9 +2366,18 @@ async function loadLog() {
     const r = await fetch('api/log', {cache: 'no-store'});
     ui.log = await r.text();
   } catch (e) {
-    toast('Couldn’t read the log.', true);
+    toast('无法读取日志。', true);
   }
   render();
+}
+
+function deleteLog() {
+  localPopup({title: '删除日志吗？', ok: '删除', danger: true,
+    message: '日志文件和内存里的记录都会删掉，删掉后找不回来。',
+    onok: async () => {
+      const j = await act('delete_log');
+      if (j.ok) { ui.log = ''; toast('日志已删除。'); render(); }
+    }});
 }
 
 // ------------------------------------------------------------------ popups
@@ -1712,7 +2390,7 @@ function localPopup(p) {
 function closeLocal() { ui.local = null; render(); }
 
 function offerFile(file) {
-  localPopup({icon: 'file', title: 'Your file is ready', message: file.name, ok: 'Save', onok: () => saveFile(file)});
+  localPopup({icon: 'file', title: '你的文件已准备好', message: file.name, ok: '保存', onok: () => saveFile(file)});
 }
 
 /** The share sheet when the browser has one; a-Shell's has none, so siboot saves the file in the Files app
@@ -1736,7 +2414,7 @@ async function saveFile(f) {
 
 function popup({art, icon: ic, tone, title, body, actions}) {
   return h('div', {class: 'popup'},
-    h('div', {class: 'head'}, art && h('img', {src: art.includes('/') ? art : 'assets/' + art + '.png', alt: ''}),
+    h('div', {class: 'head'}, art && h('img', {src: art.includes('/') ? art : 'assets/' + art + '.png?v=5', alt: ''}),
       ic && icon(ic, tone || 'accent'), h('h2', null, title)),
     body, h('div', {class: 'actions'}, actions));
 }
@@ -1754,32 +2432,42 @@ function drawOverlay() {
   let sig, shape, build;
   if (quit) {
     sig = shape = 'quit';
-    build = () => popup({art: 'SibootLogo', title: 'siboot has quit', body: h('p', {class: 'msg'}, 'Type siboot in ' + APP() + ' to open it again.'),
+    build = () => popup({art: 'SibootLogo', title: 'siboot V 已退出', body: h('p', {class: 'msg'}, '在 ' + APP() + ' 中输入 sibootv 即可重新打开。'),
                          actions: null});
   } else if (lost >= 3 || (!S && lost >= 1)) {
     // Back from the background, siboot makes its listener again in a few seconds; quit, it needs typing again.
     sig = shape = lost >= 15 ? 'lost' : 'reconnecting';
     build = () => lost >= 15
-      ? popup({icon: 'warn', tone: 'warning', title: 'siboot isn’t answering',
-               body: h('p', {class: 'msg'}, 'Type siboot in ' + APP() + '. This page reconnects.'), actions: secondary('Try again', poll)})
-      : popup({art: 'SibootLogo', title: 'Reconnecting…', body: h('div', {class: 'dotline'}, spinner(), 'One moment.'), actions: null});
+      ? popup({icon: 'warn', tone: 'warning', title: 'siboot V 无响应',
+               body: h('p', {class: 'msg'}, '在 ' + APP() + ' 中输入 sibootv。此页面会重新连接。'), actions: secondary('重试', poll)})
+      : h('div', {class: 'popup reconnecting'},
+          h('img', {src: 'assets/SibootLogo.png?v=5', alt: ''}),
+          h('h2', null, '正在重新连接'),
+          h('div', {class: 'reconnect-dots', 'aria-hidden': 'true'}, h('span'), h('span'), h('span')));
   } else if (!S) {
     sig = shape = 'none';
     build = () => null;
   } else if (S.question) {
-    sig = JSON.stringify(S.question);
+    sig = JSON.stringify([S.question, ui.backupFor]);
     shape = 'q' + S.question.id;
     build = () => questionPopup(S.question);
   } else if (S.pairing) {
     sig = JSON.stringify([S.pairing, S.run.running, S.run.status, S.task && S.task.status]);
     shape = 'pairing';
     build = pairingPopup;
+  } else if (S.mobile.connecting && busy()) {
+    sig = shape = 'mobile-connecting';
+    build = connectingPopup;
   } else if (ui.local) {
-    sig = shape = 'local' + ui.local.id;
+    shape = 'local' + ui.local.id;
+    sig = shape + (ui.local.sig ? ':' + ui.local.sig() : '');
     build = () => localBuild(ui.local);
   } else if (ui.runPopup && !S.run.running && (S.run.done || S.run.error)) {
     sig = shape = 'run' + JSON.stringify([S.run.done, S.run.error, S.run.guide]);
     build = runPopup;
+  } else if (S.mobile.note && !busy()) {
+    sig = shape = 'mobile-note';
+    build = notePopup;
   } else {
     sig = shape = 'none';
     build = () => null;
@@ -1806,22 +2494,22 @@ function questionPopup(q) {
   const cancel = () => answer(q.id, null);
   if (q.kind === 'signin') {
     const email = textInput('q-email', {type: 'email', placeholder: 'Apple ID', value: q.email, autocomplete: 'username', inputmode: 'email'});
-    const pass = h('input', {class: 'field input', type: 'password', placeholder: 'Password', autocomplete: 'current-password',
+    const pass = h('input', {class: 'field input', type: 'password', placeholder: '密码', autocomplete: 'current-password',
                              'data-key': 'q-pass', enterkeyhint: 'go'});
     const send = () => {
       const e = email.value.trim(), p = pass.value;
-      if (!e || !p) return toast('Enter your Apple ID and password.', true);
+      if (!e || !p) return toast('请输入你的 Apple ID 和密码。', true);
       pass.value = '';
       answer(q.id, {email: e, password: p});
     };
     pass.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
     return popup({icon: 'person', title: q.title, body: [h('p', {class: 'msg'}, q.message), email, pass],
-                  actions: [primary('Sign in', send), secondary('Cancel', cancel)]});
+                  actions: [primary('登录', send), secondary('取消', cancel)]});
   }
   if (q.kind === 'code') {
     const boxes = Array.from({length: 6}, () => h('span', {class: 'box'}));
     const input = h('input', {class: 'otp', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6,
-                              pattern: '[0-9]*', 'data-key': 'q-code', 'aria-label': 'Verification code'});
+                              pattern: '[0-9]*', 'data-key': 'q-code', 'aria-label': '验证码'});
     let sent = false;
     const show = () => {
       const v = input.value.replace(/\D/g, '').slice(0, 6);
@@ -1837,23 +2525,29 @@ function questionPopup(q) {
     });
     return popup({icon: 'lock', title: q.title, body: [h('p', {class: 'msg'}, q.message),
                   h('label', {class: 'otp-wrap'}, input, h('div', {class: 'boxes'}, boxes)),
-                  ways.length > 0 && [h('div', {class: 'subhead'}, 'Other options'), h('div', {class: 'btns'}, ways)]],
-                  actions: secondary('Cancel', cancel)});
+                  ways.length > 0 && [h('div', {class: 'subhead'}, '其他选项'), h('div', {class: 'btns'}, ways)]],
+                  actions: secondary('取消', cancel)});
   }
   if (q.kind === 'choice') {
     return popup({icon: 'warn', tone: 'warning', title: q.title, body: q.message && h('p', {class: 'msg'}, q.message),
-                  actions: [q.options.map(o => secondary(o, () => answer(q.id, o), {danger: o.startsWith('Revoke ')})),
-                            secondary('Cancel', cancel)]});
+                  actions: [q.options.map(o => secondary(o, () => answer(q.id, o), {danger: o.startsWith('吊销 ')})),
+                            secondary('取消', cancel)]});
+  }
+  if (q.kind === 'mobile') return mobilePopup(q);
+  if (q.kind === 'connection') return connectionPopup(q);
+  if (q.kind === 'loopback') {
+    return popup({icon: 'link', title: q.title, body: loopbackBody(q.waiting || '等待回环…'),
+                  actions: secondary('取消', cancel)});
   }
   if (q.kind === 'pairing' || q.kind === 'guide') {
     // Pairing goes on behind Settings: its Picture in Picture starts in this tap (only a tap may start one).
     const go = () => { if (q.kind === 'pairing') startPip('pair'); answer(q.id, true); };
     return popup({art: q.kind === 'pairing' ? 'PairingLogo' : null, icon: q.kind === 'guide' ? 'list' : null, title: q.title,
                   body: [q.message && h('p', {class: 'msg'}, q.message), steps(q.steps), notes(q.notes)],
-                  actions: [primary(q.button || 'Continue', go), secondary('Cancel', cancel)]});
+                  actions: [primary(q.button || '继续', go), secondary('取消', cancel)]});
   }
   return popup({icon: 'about', title: q.title, body: [q.message && h('p', {class: 'msg'}, q.message), steps(q.steps), notes(q.notes)],
-                actions: [primary(q.button || 'OK', () => answer(q.id, true)), secondary('Cancel', cancel)]});
+                actions: [primary(q.button || '好', () => answer(q.id, true)), secondary('取消', cancel)]});
 }
 
 function pairingPopup() {
@@ -1861,36 +2555,196 @@ function pairingPopup() {
   const status = S.run.running ? S.run.status : S.task && S.task.status;
   // Its button once it had time to open, or at once on a page with none going (one opened again while pairing waits).
   const show = (offerPip() || (!pipWanted && !inPip())) &&
-               secondary('Show Picture in Picture', () => startPip('pair'), {icon: 'out'});
-  const away = stopped < 90 ? stopped + ' s' : Math.round(stopped / 60) + ' min';
-  return popup({art: 'PairingLogo', title: code ? 'Enter this code in Settings' : 'Waiting for Settings',
-    body: code ? [h('div', {class: 'bigcode', 'aria-label': 'Code ' + code.split('').join(' ')}, code.slice(0, 3) + ' ' + code.slice(3)),
-                  h('p', {class: 'msg'}, 'It’s in the Picture in Picture too.')]
-               : [steps(['Open Settings › Privacy & Security › Developer Mode.', 'Tap Pair with siboot at the bottom.',
-                         'Enter your passcode, then the code shown here.']),
-                  h('div', {class: 'dotline'}, spinner(), status || 'Waiting'),
+               secondary('显示画中画', () => startPip('pair'), {icon: 'out'});
+  const away = stopped < 90 ? stopped + ' 秒' : Math.round(stopped / 60) + ' 分钟';
+  // Tries left after a wrong code, until Settings asks for the new one.
+  const left = S.pairing.left;
+  return popup({art: 'PairingLogo', title: code ? '在「设置」中输入此代码' : left ? '配对码不正确' : '等待「设置」',
+    body: code ? [h('div', {class: 'bigcode', 'aria-label': '代码 ' + code.split('').join(' ')}, code.slice(0, 3) + ' ' + code.slice(3)),
+                  h('p', {class: 'msg'}, '画中画中也会显示。')]
+               : [steps(left ? ['在「设置」中再次轻点「与 siboot V 配对」。',
+                                '输入 siboot V 显示的新 6 位代码。它不是锁屏密码，旧代码已经失效。']
+                             : ['打开「设置」›「隐私与安全性」›「开发者模式」。', '点按底部的「与 siboot V 配对」。',
+                                '输入锁屏密码，然后输入此处显示的代码。']),
+                  h('div', {class: 'dotline'}, spinner(), status || '正在等待'),
                   // iOS stops a-Shell once its Picture in Picture is closed: Settings then has nothing to show.
-                  stopped ? h('p', {class: 'error'}, 'iOS stopped ' + APP() + ' for ' + away + ' while you were away, so ' +
-                                'Settings couldn’t find siboot. Keep the Picture in Picture open, then open Developer Mode again.')
-                          : show && h('p', {class: 'msg'}, 'The Picture in Picture keeps siboot running while you’re in Settings.'),
-                  notes(['No Pair with siboot? Go back from Developer Mode and open it again.',
-                         'Wi-Fi on, and ' + APP() + ' on in Settings › Privacy & Security › Local Network.',
-                         'Still nothing: restart the iPhone, then pair again.'])],
-    actions: [show, secondary('Cancel', () => { stopPip(); act(S.run.running ? 'cancel' : 'cancel_task'); })]});
+                  stopped ? h('p', {class: 'error'}, '你离开期间，iOS 已将 ' + APP() + ' 停止了 ' + away + '，因此' +
+                                '「设置」找不到 siboot V。请保持画中画打开，然后再次打开「开发者模式」。')
+                          : show && h('p', {class: 'msg'}, '你在「设置」中时，画中画可让 siboot V 继续运行。'),
+                  notes(['没有「与 siboot V 配对」？请从「开发者模式」返回，再重新打开它。',
+                         '请打开 Wi-Fi，并在「设置 › 隐私与安全性 › 本地网络」中打开 ' + APP() + '。',
+                         '仍然没有？请重新启动 ' + deviceKind() + '，然后再次配对。'])],
+    actions: [show, secondary('取消', () => { stopPip(); act(S.run.running ? 'cancel' : 'cancel_task'); })]});
+}
+
+// --------------------------------------------------- Mobile Data Mode (beta)
+// SideInstaller's popups: the offer, Airplane Mode on for a new tunnel, off
+// for the internet. siboot closes the last two by itself once Control Center
+// did what they say.
+
+const beta = () => h('span', {class: 'badge'}, '测试版');
+
+function mobilePopup(q) {
+  const cancel = () => answer(q.id, null);
+  const para = (text, cls) => text && h('p', {class: cls || 'msg'}, text);
+  if (q.stage === 'offer') {
+    return popup({icon: 'antenna', title: [q.title, ' ', beta()],
+      body: [para(q.message, 'lead'), q.notes.map(n => para(n)),
+             h('div', {class: 'tip'}, icon('wifi', 'positive'), h('span', null, q.tip))],
+      actions: [primary(q.button, () => answer(q.id, true), {icon: 'airplane'}),
+                secondary(q.other || '改用 Wi-Fi', () => answer(q.id, false), {icon: 'wifi'})]});
+  }
+  const wait = q.waiting && h('div', {class: 'wait' + (q.waiting.startsWith('飞行模式已打开') ? ' warning' : '')},
+                              spinner(), h('span', null, q.waiting));
+  return popup({icon: q.stage === 'airplane_on' ? 'airplane' : 'antenna', tone: 'warning', title: q.title,
+    body: [para(q.message, 'lead'), q.notes.map(n => para(n)), steps(q.steps), wait],
+    actions: secondary('取消', cancel)});
+}
+
+// ----------------------------------------------------------- the connection
+// With a pairing file that holds a lockdown record siboot reaches this device with no VPN (session.py). Any other goes
+// through one that hands its connections to 10.7.0.1 back to it: LocalDevVPN did that, and it's gone from the App Store;
+// WireGuard does it now, with siboot answering it itself (loopback.py).
+
+const waitLine = text => text && h('div', {class: 'wait' + (text.startsWith('正在等待') ? '' : ' warning')},
+                                   spinner(), h('span', null, text));
+
+/** What siboot waits for with a pairing file that needs no VPN (App.wait_for_way): a network to join or, once it didn't
+ *  connect there, the other one to try, then the backup connection, whose steps open in place. siboot closes it by
+ *  itself once one of them is there. */
+function connectionPopup(q) {
+  const cancel = secondary('取消', () => answer(q.id, null));
+  if (q.stage === 'network') {
+    return popup({icon: 'wifi', tone: 'warning', title: '连接 Wi-Fi', body: [
+      steps(['siboot V 通过 Wi-Fi 连接' + thisDevice() + '。在「设置」App 中打开 Wi-Fi，加入一个网络。',
+             '附近没有 Wi-Fi？在「设置」App 中打开个人热点，打开「允许其他人加入」。不需要任何设备加入。',
+             '回到 ' + APP() + '。siboot V 会自动继续。']),
+      waitLine(q.waiting)], actions: cancel});
+  }
+  const open = q.backup && ui.backupFor === q.id;
+  const other = S.self_pair
+    ? '如果两个网络都连不上，请在「工具 › 配对」中让' + thisDevice() + '与自身配对：之后 siboot V 会通过回环 VPN 连接。'
+    : '如果两个网络都连不上，请导入从 iLoader 导出的配对文件：siboot V 可以用它走回环 VPN。';
+  return popup({icon: 'warn', tone: 'negative', title: '无法连接' + thisDevice(),
+    body: [h('p', {class: 'lead'}, TRY_OTHER), !q.backup && h('p', {class: 'msg'}, other), open && loopbackBody(null, true),
+           waitLine(q.waiting)],
+    actions: [q.backup && !open && secondary('使用备用连接', () => { ui.backupFor = q.id; render(); }, {icon: 'link'}),
+              secondary('重试', () => answer(q.id, 'again'), {icon: 'refresh'}), cancel]});
+}
+
+/** Check connection (Settings, the Install tab, Turn on Loopback): direct
+ * first, the loopback as before when direct can't; the answer toasts. In
+ * Turn on Loopback the loopback coming on closes the popup with its own
+ * toast, so that one answer isn't toasted twice. */
+async function checkConnection() {
+  const j = await act('check', {now: true, backup: true});
+  if (!j.ok || !j.message) return;
+  if (ui.local && ui.local.loopback && j.on && (j.direct == null || j.direct === 'none')) return;
+  toast(j.message, !j.on);
+}
+
+/** Why direct can't, for Turn on Loopback's first line; '' when it can. */
+function directReason() {
+  if (S.direct === 'ready' || S.direct === 'hotspot' || S.device.reach === 'direct') return '';
+  if (!(S.device.records || {}).lockdown)
+    return '当前配对文件没有 Lockdown 记录，不能免回环。';
+  return '当前网络下不能免回环：连上 Wi-Fi，或纯蜂窝时打开个人热点。';
+}
+
+/** The direct popup's body: direct works, no loopback software needed. */
+function directBody() {
+  const ready = S.direct === 'ready' || S.device.reach === 'direct';
+  const row = (name, value, tone, mark) => h('div', {class: 'row', 'data-k': name},
+    h('span', {class: 'k'}, name),
+    h('span', {class: 'v'}, value, h('span', {class: 'record-mark ' + tone}, icon(mark))));
+  return [
+    h('p', {class: 'msg'}, thisDeviceSpaced() + '支持免回环直连，不用开回环软件。' +
+                           '安装和续签会直接连接本机；直连失败时会自动退回回环。'),
+    h('div', {class: 'rows'},
+      row('Lockdown记录', '可免回环直连', 'on', 'check'),
+      ready ? row('当前网络', 'Wi-Fi', 'on', 'check')
+            : row('当前网络', '纯蜂窝 · 需打开热点', 'warn', 'warn')),
+  ];
+}
+
+/** Loopback's steps (SideInstaller's LoopbackSetup). `waiting`: what siboot waits for, when it's siboot's question;
+ *  `after`: shown once this device wasn't reached with no VPN; `reason`: why direct can't, when that's the way in. */
+function loopbackBody(waiting, after, reason) {
+  const L = S.loopback, direct = S.device.direct || S.direct === 'ready' || S.direct === 'hotspot' || S.device.reach === 'direct';
+  const save = async () => { const j = await act('save_wireguard'); if (j.ok) toast(j.message); };
+  return [
+    after ? h('p', {class: 'strong'}, '还是连不上？使用备用连接：')
+          : h('p', {class: 'lead'}, reason || (direct ? '只有 siboot V 无法直接连接' + thisDevice() + '时才需要它。' : WHY_LOOPBACK)),
+    h('p', {class: 'msg'}, (direct ? '它通过回环连接，回环是在免费的 WireGuard App 中打开的一个 VPN。'
+                                   : '回环是在免费的 WireGuard App 中打开的一个 VPN。') +
+                           '它只留在' + thisDeviceSpaced() + '上，只承载 siboot V 的连接，不承载你的上网流量。'),
+    steps(['从 App Store 获取 WireGuard。',
+           '轻点「保存 ' + L.conf + '」。在 WireGuard 中轻点 +，再轻点「从文件或压缩包创建」，然后在「' + myDevice() + ' › ' +
+           APP() + ' › siboot」中选择它。',
+           '在 WireGuard 中打开回环，然后返回此处。']),
+    h('div', {class: 'btns'}, secondary('App Store', () => openLink(L.wireguard_store), {icon: 'out', small: true}),
+      secondary('保存 ' + L.conf, save, {icon: 'file', small: true})),
+    notes(['回环仅在 Wi-Fi 下、且 siboot V 打开时有效。',
+           'iOS 同时只能运行一个 VPN，打开回环会关闭其他 VPN。',
+           '还装有 LocalDevVPN？连接它也可以。',
+           !direct && '有电脑吗？用电脑制作的配对文件（iLoader 的，或 idevice_pair 的「Lockdown」）无需 VPN：' +
+                      '在「工具 › 配对」中导入。'].filter(Boolean)),
+    waitLine(waiting),
+  ];
+}
+
+/** Turn on Loopback from a tap (the Install tab, Settings). When direct
+ * works it shows the direct popup instead, with the loopback setup one tap
+ * behind it; opened while Loopback is off, it closes by itself once it's on. */
+function loopbackLocal() {
+  let setup = false;
+  localPopup({loopback: true, closeWhenOn: S.device.vpn !== true,
+    sig: () => setup + ':' + S.direct + ':' + S.device.reach + ':' + S.device.direct,
+    build: () => !setup && (S.direct === 'ready' || S.direct === 'hotspot' || S.device.reach === 'direct')
+      ? popup({icon: 'check', tone: 'positive', title: '免回环', body: directBody(),
+          actions: [primary('重新检查', checkConnection, {icon: 'refresh'}),
+                    secondary(S.device.direct ? '备用连接' : '设置回环', () => { setup = true; render(); }),
+                    secondary('关闭', closeLocal)]})
+      : popup({icon: 'link', title: S.device.direct ? '备用连接' : '开启回环',
+               body: loopbackBody(null, false, directReason()),
+               actions: [primary('重新检查', checkConnection, {icon: 'refresh'}),
+                         secondary('关闭', closeLocal)]})});
+}
+
+function connectingPopup() {
+  return popup({icon: 'airplane', title: '正在飞行模式下连接',
+    body: h('div', {class: 'wait'}, spinner(), h('span', null, '在 siboot V 提示你关闭飞行模式之前，请保持飞行模式打开。')),
+    actions: secondary('取消', () => act(S.run.running ? 'cancel' : 'cancel_task'))});
+}
+
+function notePopup() {
+  return popup({icon: 'check', tone: 'positive', title: '现在可以关闭飞行模式了',
+    body: h('p', {class: 'msg'}, 'siboot V 暂时不需要飞行模式了，并会保持连接供你下一步操作。' +
+                                 '你可以随时关闭飞行模式。'),
+    actions: secondary('好', () => { S.mobile.note = false; render(); act('mobile_note'); })});
 }
 
 function localBuild(l) {
+  if (l.build) return l.build();
   let field = null;
   if (l.input) field = h('input', Object.assign({class: 'field input', 'data-key': 'local'}, l.input));
+  let checking = false;
   const ok = async () => {
     const value = field ? field.value : undefined;
-    closeLocal();
+    if (l.check) {              // it stays open until what was typed is right
+      if (checking) return;
+      checking = true;
+      const right = await l.check(value);
+      checking = false;
+      if (!right) return;
+    }
+    if (ui.local === l) closeLocal();
     if (l.onok) await l.onok(value);
   };
   if (field) field.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   return popup({art: l.art, icon: l.art ? null : l.icon || (l.danger ? 'warn' : 'about'), tone: l.danger ? 'negative' : null,
                 title: l.title, body: [l.message && h('p', {class: 'msg'}, l.message), field],
-                actions: [button(l.ok || 'OK', ok, {primary: !l.danger, danger: l.danger}), secondary('Cancel', closeLocal)]});
+                actions: [button(l.ok || '好', ok, {primary: !l.danger, danger: l.danger}), secondary('取消', closeLocal)]});
 }
 
 function runPopup() {
@@ -1899,26 +2753,28 @@ function runPopup() {
   const open = url => openLink(url);
   if (r.done) {
     const d = r.done;
-    return popup({art: appArt(r.build), title: d.trust ? 'Last step: trust ' + r.name : d.title,
-      body: [d.trust && steps(['Open Settings › General › VPN & Device Management.',
-                               'Tap your Apple ID under Developer App, then Trust.',
-                               'Open ' + r.name + '.']),
+    return popup({art: appArt(r.build), title: d.trust ? (d.lc_certificate ? '最后几步：' : '最后一步：') + '信任 ' + r.name
+                                             : d.lc_certificate ? '最后一步：LiveContainer 的证书' : d.title,
+      body: [d.trust && steps(['打开「设置」›「通用」›「VPN 与设备管理」。',
+                               '点按「开发者 App」下的你的 Apple ID，然后点按「信任」。',
+                               '打开 ' + r.name + '。']),
              notes(d.notes),
-             d.lc_certificate && h('p', {class: 'msg'}, 'LiveContainer needs siboot’s certificate for JIT-less mode.')],
-      actions: [d.open && primary('Open ' + r.name, () => open(d.open), {icon: 'out'}),
-                d.lc_certificate && secondary('Give LiveContainer the certificate', () => open(d.lc_certificate), {icon: 'seal'}),
-                secondary('Done', close)]});
+             d.lc_certificate && h('p', {class: 'msg'}, 'LiveContainer 的无 JIT 模式需要 siboot V 的证书。')],
+      actions: [d.open && primary('打开 ' + r.name, () => open(d.open), {icon: 'out'}),
+                d.lc_certificate && secondary('把证书提供给 LiveContainer', () => open(d.lc_certificate), {icon: 'seal'}),
+                secondary('完成', close)]});
   }
   const g = r.guide;
   const guideAction = g && g.action;
-  return popup({icon: 'warn', tone: 'negative', title: g ? g.title : 'Install stopped',
+  return popup({icon: 'warn', tone: 'negative', title: g ? g.title : '安装已停止',
     body: [h('p', {class: 'msg'}, r.error), g && steps(g.steps)],
     actions: [guideAction && secondary(guideAction[0], () => runGuideAction(guideAction[1])),
-              primary('Try again', () => { close(); act('install'); }, {disabled: busy()}), secondary('Close', close)]});
+              primary('重试', () => { close(); act('install'); }, {disabled: busy()}), secondary('关闭', close)]});
 }
 
 function runGuideAction(what) {
-  if (what.startsWith('https://')) openLink(what);
+  if (what === 'loopback') loopbackLocal();
+  else if (what.startsWith('https://')) openLink(what);
   else if (what.startsWith('#')) { ui.runPopup = false; go(what.slice(1)); }
   else act(what);
 }
@@ -1931,7 +2787,11 @@ poll();
 ping();
 act('check', null, true);
 setInterval(() => { if (S && !document.hidden && ui.route === 'install' && !busy()) act('check', null, true); }, 30000);
+// While Turn on Loopback is open, it's checked often: it closes once Loopback answers.
+setInterval(() => { if (S && !document.hidden && ui.local && ui.local.closeWhenOn && !busy()) act('check', {backup: true}, true); }, 3000);
 })();
 </script>
 </body>
 </html>
+
+<!-- update-ui-test -->

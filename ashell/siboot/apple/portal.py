@@ -12,8 +12,9 @@ import uuid
 
 from .. import crypto, der, http, state
 from ..log import line as log
+from . import anisette
 
-MACHINE_NAME = "siboot"
+MACHINE_NAME = "siboot V"
 CERTS_FULL = 7460           # submitDevelopmentCSR's code when the team has no room for a certificate
 FREE_APP_IDS = 10           # App IDs a free team may hold at once (they expire 7 days after creation)
 
@@ -24,7 +25,20 @@ class PortalError(Exception):
         self.message, self.code = message, code
 
     def __str__(self):
-        return self.message if self.code == 0 else "%s (Apple code %d)" % (self.message, self.code)
+        return self.message if self.code == 0 else "%s（Apple 错误码 %d）" % (self.message, self.code)
+
+
+class Lost(PortalError):
+    """A request that got no answer: no connection, or none in time. Apple
+    refused nothing, and trying again is the fix."""
+
+    def __str__(self):
+        return self.words("")
+
+    def words(self, doing):
+        return ("siboot V 与 Apple 的连接断了%s。这不是%s你的 Apple ID 的问题：请检查网络连接，然后重试。"
+                "用移动数据时，Wi-Fi 更可靠。（%s）"
+                % (doing, "应用或" if doing else "", self.message))
 
 
 class DevCert:
@@ -91,7 +105,7 @@ def clean_name(name):
     """Apple accepts letters, digits and spaces in App ID names."""
     cleaned = "".join(c if (c.isascii() and c.isalnum()) or c == " " else " " for c in name)
     trimmed = " ".join(cleaned.split())
-    return trimmed[:60] if trimmed else "siboot App"
+    return trimmed[:60] if trimmed else "siboot V App"
 
 
 def spki_matches(spki, pkcs1_public):
@@ -119,8 +133,8 @@ def load_or_create_key():
 def build_csr(key):
     """PKCS#10 request, PEM, subject CN/O/C as Xcode's."""
     rdn = lambda o, v: der.set_of(der.seq(der.oid(o), v))
-    subject = der.seq(rdn("2.5.4.6", der.printable("US")), rdn("2.5.4.10", der.utf8("siboot")),
-                      rdn("2.5.4.3", der.utf8("siboot")))
+    subject = der.seq(rdn("2.5.4.6", der.printable("US")), rdn("2.5.4.10", der.utf8("siboot V")),
+                      rdn("2.5.4.3", der.utf8("siboot V")))
     spki = der.seq(der.seq(der.oid("1.2.840.113549.1.1.1"), der.null()), der.bits(crypto.rsa_public_pkcs1(key)))
     info = der.seq(der.integer(0), subject, spki, der.ctx(0, b""))
     signature = crypto.rsa_sign_sha256(key, info)
@@ -142,6 +156,30 @@ class CertSummary:
         return {"serial": self.serial, "name": self.name, "expires": self.expires, "current": self.current}
 
 
+class CertList(list):
+    """`certificate_list`'s certificates, and how many it left out because
+    siboot can't revoke them (`apple_development`)."""
+
+    apple_development = 0
+
+
+def ios_certificate(c):
+    """Whether a certificate from listAllDevelopmentCerts is an iOS one, which
+    revokeDevelopmentCert takes. The list has the cross-platform "Apple
+    Development" certificates Xcode makes too, whose type names no platform,
+    and Apple refuses to revoke those by serial ("There is no 'ios' certificate
+    with serial number …", code 7252), so they're left out as isideload does
+    since aa13fec (2026-12-14). One that says nothing either way stays."""
+    platform = c.get("certificatePlatform")
+    if isinstance(platform, str):
+        return platform.lower() == "ios"
+    kind = c.get("certificateType")
+    if isinstance(kind, dict):
+        platform = kind.get("platform")
+        return isinstance(platform, str) and platform.lower() == "ios"
+    return True
+
+
 class Portal:
     def __init__(self, gs, account):
         self.gs, self.account = gs, account
@@ -149,6 +187,8 @@ class Portal:
     def _headers(self):
         try:
             a = self.gs.portal_headers()
+        except anisette.AnisetteError as e:
+            raise (PortalError if e.reached else Lost)(str(e)) from e
         except Exception as e:
             raise PortalError(str(e)) from e
         h = self.gs.base_headers(False)
@@ -170,17 +210,17 @@ class Portal:
             r = self.gs.http.post(url, headers=self._headers(), body=plistlib.dumps(body, fmt=plistlib.FMT_XML))
             text = r.read()
         except http.HttpError as e:
-            raise PortalError("developer services: %s" % e) from e
+            raise Lost("developerservices2.apple.com: %s" % e) from e
         try:
             reply = plistlib.loads(text)
             if not isinstance(reply, dict):
                 raise ValueError
         except Exception:
-            raise PortalError("developer services answered HTTP %d: %s" % (r.status, text[:160].decode(
+            raise PortalError("开发者服务返回 HTTP %d：%s" % (r.status, text[:160].decode(
                 "utf-8", "replace")))
         code = reply.get("resultCode", 0)
         if isinstance(code, int) and code != 0:
-            message = _s(reply, "userString") or _s(reply, "resultString") or "refused"
+            message = _s(reply, "userString") or _s(reply, "resultString") or "已被拒绝"
             log("portal: %s -> %d %s" % (endpoint, code, message))
             raise PortalError(message, code)
         return reply
@@ -200,12 +240,16 @@ class Portal:
         return _list(self.call("listAllDevelopmentCerts", team), "certificates")
 
     def certificate_list(self, team, key=None):
-        """The team's development certificates, newest expiry last; `current`
-        on the one made from `key` (siboot's own when None)."""
+        """The team's iOS development certificates (`ios_certificate`), newest
+        expiry last; `current` on the one made from `key` (siboot's own when
+        None)."""
         key = key if key is not None else load_key()
         modulus = crypto.rsa_public_pkcs1(key) if key is not None else None
-        out = []
+        out = CertList()
         for c in self.certificates(team):
+            if not ios_certificate(c):
+                out.apple_development += 1
+                continue
             content = c.get("certContent") if isinstance(c.get("certContent"), bytes) else b""
             try:
                 info = der.cert_info(content)
@@ -213,7 +257,7 @@ class Portal:
                 info = None
             expires = _unix(c.get("expirationDate")) or (info.not_after if info else 0)
             current = bool(info and modulus and spki_matches(info.spki, modulus))
-            name = _s(c, "machineName") or _s(c, "name") or "Unnamed"
+            name = _s(c, "machineName") or _s(c, "name") or "未命名"
             out.append(CertSummary(_s(c, "serialNumber") or _s(c, "serialNum"), name, expires, current))
         out.sort(key=lambda c: c.expires)
         return out
@@ -275,7 +319,7 @@ class Portal:
                 cert.machine_id = cert.machine_id or machine_id
                 log("portal: new certificate %s" % cert.serial)
                 return cert
-        raise PortalError("Apple issued a certificate but does not list it yet; try again in a minute")
+        raise PortalError("Apple 已签发证书，但尚未列出；请稍后再试")
 
     def app_ids(self, team):
         return [to_app_id(d) for d in _list(self.call("listAppIds", team), "appIds")]
@@ -283,7 +327,7 @@ class Portal:
     def add_app_id(self, team, identifier, name):
         r = self.call("addAppId", team, {"identifier": identifier, "name": clean_name(name)})
         if not isinstance(r.get("appId"), dict):
-            raise PortalError("addAppId answered without an App ID")
+            raise PortalError("addAppId 的响应中没有 App ID")
         return to_app_id(r["appId"])
 
     def update_features(self, team, app, features):
@@ -301,9 +345,11 @@ class Portal:
                 return _s(g, "applicationGroup")
         try:
             r = self.call("addApplicationGroup", team, {"identifier": group,
-                                                        "name": clean_name("siboot %s" % group)})
+                                                        "name": clean_name("siboot V %s" % group)})
             return _s(r["applicationGroup"], "applicationGroup") if isinstance(r.get("applicationGroup"), dict) \
                 else None
+        except Lost:
+            raise
         except PortalError as e:
             log("portal: cannot create group %s: %s" % (group, e))
             return None
@@ -314,11 +360,15 @@ class Portal:
         if app.features.get("APG3427HIY") is not True:
             try:
                 self.update_features(team, app, {"APG3427HIY": True})
+            except Lost:
+                raise
             except PortalError:
                 return False
         try:
             self.call("assignApplicationGroupToAppId", team, {"appIdId": app.id, "applicationGroups": group_id})
             return True
+        except Lost:
+            raise
         except PortalError:
             return False
 
@@ -326,7 +376,7 @@ class Portal:
         r = self.call("downloadTeamProvisioningProfile", team, {"appIdId": app.id})
         p = r.get("provisioningProfile") if isinstance(r.get("provisioningProfile"), dict) else {}
         if not isinstance(p.get("encodedProfile"), bytes):
-            raise PortalError("Apple sent no provisioning profile")
+            raise PortalError("Apple 未返回描述文件")
         return bytes(p["encodedProfile"])
 
     def add_capability(self, team, app, capability):
@@ -352,7 +402,7 @@ class Portal:
                                    body=json.dumps(body, separators=(",", ":")))
             text = r.read()
         except http.HttpError as e:
-            raise PortalError(str(e)) from e
+            raise Lost("developerservices2.apple.com: %s" % e) from e
         if r.ok:
             return
         # Apple's own words, from the JSON:API errors when it sends some.
@@ -361,7 +411,7 @@ class Portal:
             detail = json.loads(text)["errors"][0]["detail"]
         except (ValueError, KeyError, IndexError, TypeError):
             pass
-        raise PortalError("Apple refused %s (HTTP %d): %s" % (capability, r.status, detail))
+        raise PortalError("Apple 拒绝了 %s（HTTP %d）：%s" % (capability, r.status, detail))
 
 
 def signs_with(key):

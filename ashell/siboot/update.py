@@ -67,7 +67,7 @@ def sha256_of(path):
 def command_path():
     """The `siboot` command, where install.sh puts it (a-Shell looks for
     commands in ~/Documents/bin)."""
-    return os.path.join(os.path.dirname(state.home()), "bin", "siboot")
+    return os.path.join(os.path.dirname(state.home()), "bin", "sibootv")
 
 
 def place(zip_path, sha256):
@@ -76,7 +76,7 @@ def place(zip_path, sha256):
     version."""
     version = version_in(zip_path)
     if not version:
-        raise RuntimeError("the download holds no siboot")
+        raise RuntimeError("下载的文件里没有 siboot V")
     os.makedirs(app_dir(), exist_ok=True)
     name = "siboot-%s.zip" % sha256[:16]
     target = os.path.join(app_dir(), name)
@@ -91,6 +91,16 @@ def place(zip_path, sha256):
         f.write(command)
     os.chmod(tmp, 0o755)
     os.replace(tmp, command_path())
+    # The command was `siboot` before it was `sibootv`: an old one left in
+    # bin would still run this build (it reads `current`), but two names
+    # for one program confuse; remove it when it is ours.
+    legacy = os.path.join(os.path.dirname(command_path()), "siboot")
+    try:
+        with open(legacy, encoding="utf-8", errors="ignore") as f:
+            if "from siboot import launcher" in f.read():
+                os.remove(legacy)
+    except OSError:
+        pass
     state.write_private(os.path.join(app_dir(), "current"), name)
     for other in os.listdir(app_dir()):
         if other.startswith("siboot-") and other.endswith(".zip") and other != name:
@@ -101,41 +111,68 @@ def place(zip_path, sha256):
     return version
 
 
+def check():
+    """The published build's (version, sha256) when it isn't this one, else
+    None. Quiet: any failure is None (the manual check reports errors)."""
+    try:
+        here = current()
+        if here is None:
+            return None
+        mine = sha256_of(here)
+        c = catalog.client(30)
+        for base in bases():
+            try:
+                r = c.get(base + "/ashell/install.sh")
+                if not r.ok:
+                    continue
+            except http.HttpError:
+                continue
+            want = published_sha256(r.text())
+            if not want or want == mine:
+                return None
+            m = re.search(r'^VERSION="?([^"\s]+)"?\s*$', r.text(), re.M)
+            return (m.group(1) if m else VERSION, want)
+    except Exception:
+        return None
+    return None
+
+
 def run(progress):
     """The published build in place of this one: its version, or None when
     this one is it."""
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if current() is None or os.path.realpath(here) != os.path.realpath(current()):
-        raise RuntimeError("siboot runs from %s, not from its install: run the install line instead." % here)
+        raise RuntimeError("siboot V 正从 %s 运行，而不是从它的安装位置运行：请改为运行安装命令。" % here)
     c = catalog.client(600)
-    last = "nothing answered"
+    last = "没有任何服务器响应"
     for base in bases():
-        progress("Checking %s" % catalog.host_of(base))
+        progress("正在检查 %s" % catalog.host_of(base))
         try:
             r = c.get(base + "/ashell/install.sh")
             script = r.text()
             if not r.ok:
-                last = "%s answered HTTP %d" % (catalog.host_of(base), r.status)
+                last = "%s 返回了 HTTP %d" % (catalog.host_of(base), r.status)
                 continue
         except http.HttpError as e:
             last = str(e)
             continue
         want = published_sha256(script)
         if not want:
-            last = "install.sh carries no SHA-256"
+            last = "install.sh 里没有 SHA-256"
             continue
         if sha256_of(current()) == want:
             return None
-        progress("Downloading siboot")
+        progress("正在下载 siboot V")
         part = os.path.join(app_dir(), "download.part")
         try:
-            size, got = catalog.fetch(base + "/ashell/bin/siboot.zip", part, lambda done, total: None)
+            size, got = catalog.fetch(base + "/ashell/bin/siboot.zip", part,
+                                      lambda done, total: progress("Downloading siboot"))
         except catalog.CatalogError as e:
             last = str(e)
             continue
         try:
             if got != want:
-                last = "the download doesn't match install.sh's SHA-256 (a copy that's not updated yet)"
+                last = "下载的文件与 install.sh 中的 SHA-256 不一致（可能是一份尚未更新的副本）"
                 continue
             version = place(part, got)
         finally:
@@ -143,6 +180,6 @@ def run(progress):
                 os.remove(part)
             except OSError:
                 pass
-        log("update: %s (%d KB) in place of %s" % (version, size // 1000, VERSION))
+        log("更新：%s（%d KB）已替换 %s" % (version, size // 1000, VERSION))
         return version
-    raise RuntimeError("Couldn't update siboot (%s). Try again in a few minutes." % last)
+    raise RuntimeError("无法更新 siboot V（%s）。请过几分钟再试。" % last)
